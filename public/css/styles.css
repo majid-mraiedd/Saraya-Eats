@@ -228,49 +228,63 @@ footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 0.5rem 1.2rem;
-        height: 80px;
+        padding: 1rem 1.5rem;
+        height: 130px;
+        /* Increased height for stack */
     }
 
     .hamburger {
         display: block;
         order: 1;
-        font-size: 2.2rem;
+        font-size: 2.5rem;
+        /* Larger hamburger */
         padding: 0;
-        margin-right: 15px;
+        margin-right: 20px;
     }
 
     .logo-container {
         display: flex;
+        flex-direction: column;
+        /* VERTICAL STACK */
         align-items: center;
-        gap: 12px;
+        /* Center them relative to each other */
         order: 2;
         margin: 0;
         flex: 1;
-        justify-content: flex-start;
+        justify-content: center;
+        gap: 8px;
     }
 
     .logo {
-        width: 50px;
-        height: 50px;
+        width: 85px;
+        /* Super prominent logo */
+        height: 85px;
+        padding: 8px;
+        border-radius: 12px;
+        /* Bigger rounding */
     }
 
     header h1 {
-        font-size: 1.4rem;
+        font-size: 0.9rem;
+        /* Smaller sub-text */
+        letter-spacing: 2px;
+        text-transform: uppercase;
         margin: 0;
         white-space: nowrap;
+        opacity: 0.9;
     }
 
     nav {
         display: none;
         position: fixed;
-        top: 80px;
+        top: 130px;
+        /* Match new header height */
         left: 0;
         width: 100%;
         background: white;
         z-index: 1000;
         box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-        padding: 1.5rem 0;
+        padding: 2rem 0;
         border-top: 1px solid #f0f0f0;
     }
 
