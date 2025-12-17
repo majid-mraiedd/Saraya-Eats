@@ -157,9 +157,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const nav = document.querySelector('nav');
 
     if (hamburgerBtn && nav) {
-        hamburgerBtn.addEventListener('click', () => {
+        console.log('Mobile menu initialized');
+        hamburgerBtn.onclick = (e) => {
+            console.log('Hamburger clicked');
             nav.classList.toggle('show');
-        });
+            document.body.style.overflow = nav.classList.contains('show') ? 'hidden' : '';
+        };
+    } else {
+        console.warn('Mobile menu elements not found:', { hamburgerBtn, nav });
     }
 
     // Dynamic Navigation
@@ -204,6 +209,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         // Load user current order on home/index page
         loadUserCurrentOrder();
+
+        // Also load products for the index page if container exists
+        if (document.getElementById('product-list')) {
+            loadProducts();
+        }
     }
 });
 
