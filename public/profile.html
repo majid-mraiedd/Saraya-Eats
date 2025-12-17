@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Saraya Eats</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Internal styles moved to styles.css -->
+</head>
+
+<body>
+    <header>
+        <button class="hamburger" id="hamburger-btn">☰</button>
+        <div class="logo-container">
+            <img src="images/logo.png" alt="Saraya Hamra University Logo" class="logo">
+            <h1 data-translate="app-name">Saraya Eats</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html" data-translate="nav-home">Home</a></li>
+                <li><a href="menu.html" data-translate="nav-menu">Menu</a></li>
+                <li><a href="cart.html" data-translate="nav-cart">Cart</a></li>
+                <li><a href="login.html" data-translate="nav-login">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="profile-container">
+            <h2 style="text-align: center; color: #333; margin-bottom: 1.5rem;" data-translate="profile-title">My
+                Profile</h2>
+            <form id="profile-form">
+                <div class="form-group">
+                    <label for="profile-username" data-translate="profile-username-label">University ID /
+                        Username</label>
+                    <input type="text" id="profile-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-email" data-translate="profile-email-label">Email Address</label>
+                    <input type="email" id="profile-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="profile-password" data-translate="profile-password-label">New Password (leave blank to
+                        keep current)</label>
+                    <input type="password" id="profile-password" placeholder="********">
+                </div>
+                <button type="submit" class="save-btn" data-translate="profile-save-btn">Save Changes</button>
+            </form>
+            <button id="logout-btn" class="logout-btn" data-translate="profile-signout-btn">Sign Out</button>
+            <button id="dark-mode-btn" class="settings-btn">
+                <span id="dark-mode-icon">🌙</span>
+                <span data-translate="dark-mode-btn">Dark Mode</span>
+            </button>
+            <button id="translate-btn" class="settings-btn">
+                <span>🌐</span>
+                <span id="language-text">English</span>
+            </button>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Saraya Eats. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

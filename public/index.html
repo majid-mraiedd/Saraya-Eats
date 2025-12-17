@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saraya Eats</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header>
+        <button class="hamburger" id="hamburger-btn">☰</button>
+        <div class="logo-container">
+            <img src="images/logo.png" alt="Saraya Hamra University Logo" class="logo">
+            <h1>Saraya Eats</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="menu.html">Menu</a></li>
+                <li><a href="cart.html">Cart</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero">
+            <h2>Welcome to Saraya Eats</h2>
+            <p>Order your favorite meals online and skip the line!</p>
+            <button id="view-menu-btn" onclick="window.location.href='menu.html'">View Menu</button>
+        </section>
+
+        <!-- Current Order Section (shown when user has active order) -->
+        <div id="current-order-container" style="display: none;">
+            <div class="current-order-section">
+                <h2>Your Current Order</h2>
+                <div id="order-status-tracker"></div>
+                <button class="submit-btn" onclick="showReceipt()" style="margin-top: 1rem;">View Receipt</button>
+            </div>
+        </div>
+
+        <!-- Order History Section -->
+        <div id="order-history-container" style="display: none;">
+            <div class="current-order-section">
+                <h2>Past Orders</h2>
+                <div id="order-history-list"></div>
+            </div>
+        </div>
+
+        <section id="products-container">
+            <!-- Products will be loaded here dynamically -->
+            <h3>Featured Items</h3>
+            <div id="product-list"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Saraya Eats. All rights reserved.</p>
+    </footer>
+
+    <!-- Receipt Modal -->
+    <div id="receipt-modal" class="receipt-modal">
+        <div class="receipt-content">
+            <div class="receipt-header">
+                <h2>SARAYA EATS</h2>
+                <div class="receipt-order-number" id="receipt-order-number"></div>
+            </div>
+            <div class="receipt-items" id="receipt-items"></div>
+            <div class="receipt-total" id="receipt-total"></div>
+            <div class="receipt-footer">
+                <p id="receipt-time"></p>
+                <p id="receipt-status"></p>
+                <div class="show-admin-text">📱 SHOW THIS TO ADMIN FOR PICKUP</div>
+            </div>
+            <button class="close-receipt" onclick="closeReceipt()">Close</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+
+</body>
+
+</html>

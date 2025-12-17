@@ -1,0 +1,911 @@
+// Translation Dictionary
+const translations = {
+    en: {
+        'app-name': 'Saraya Eats',
+        'nav-home': 'Home',
+        'nav-menu': 'Menu',
+        'nav-cart': 'Cart',
+        'nav-login': 'Login',
+        'profile-title': 'My Profile',
+        'profile-username-label': 'University ID / Username',
+        'profile-email-label': 'Email Address',
+        'profile-password-label': 'New Password (leave blank to keep current)',
+        'profile-save-btn': 'Save Changes',
+        'profile-signout-btn': 'Sign Out',
+        'dark-mode-btn': 'Dark Mode'
+    },
+    ar: {
+        'app-name': 'سرايا إيتس',
+        'nav-home': 'الرئيسية',
+        'nav-menu': 'القائمة',
+        'nav-cart': 'السلة',
+        'nav-login': 'تسجيل الدخول',
+        'profile-title': 'ملفي الشخصي',
+        'profile-username-label': 'معرف الجامعة / اسم المستخدم',
+        'profile-email-label': 'عنوان البريد الإلكتروني',
+        'profile-password-label': 'كلمة المرور الجديدة (اتركها فارغة للاحتفاظ بالحالية)',
+        'profile-save-btn': 'حفظ التغييرات',
+        'profile-signout-btn': 'تسجيل الخروج',
+        'dark-mode-btn': 'الوضع الداكن'
+    }
+};
+
+// Initialize theme and language on page load
+function initializeSettings() {
+    // Load theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+
+    // Load language
+    const savedLanguage = localStorage.getItem('language') || 'en';
+    applyLanguage(savedLanguage);
+}
+
+// Apply language
+function applyLanguage(lang) {
+    const elements = document.querySelectorAll('[data-translate]');
+    elements.forEach(element => {
+        const key = element.getAttribute('data-translate');
+        if (translations[lang] && translations[lang][key]) {
+            element.textContent = translations[lang][key];
+        }
+    });
+
+    // Update language button text
+    const languageText = document.getElementById('language-text');
+    if (languageText) {
+        languageText.textContent = lang === 'en' ? 'English' : 'العربية';
+    }
+
+    // Apply RTL for Arabic
+    if (lang === 'ar') {
+        document.body.classList.add('rtl');
+        document.documentElement.setAttribute('dir', 'rtl');
+    } else {
+        document.body.classList.remove('rtl');
+        document.documentElement.setAttribute('dir', 'ltr');
+    }
+}
+
+// Toggle dark mode
+function toggleDarkMode() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+    // Update icon
+    const icon = document.getElementById('dark-mode-icon');
+    if (icon) {
+        icon.textContent = isDark ? '☀️' : '🌙';
+    }
+}
+
+// Toggle language
+function toggleLanguage() {
+    const currentLang = localStorage.getItem('language') || 'en';
+    const newLang = currentLang === 'en' ? 'ar' : 'en';
+    localStorage.setItem('language', newLang);
+    applyLanguage(newLang);
+}
+
+// Toast Notification System
+function showToast(message, type = 'info') {
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+
+    toast.innerHTML = `
+        <div class="toast-content">${message}</div>
+        <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+    `;
+
+    container.appendChild(toast);
+
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentElement) {
+            toast.style.animation = 'fadeOut 0.3s ease-out forwards';
+            toast.addEventListener('animationend', () => {
+                toast.remove();
+            });
+        }
+    }, 3000);
+}
+
+function showConfirm(title, message, callback) {
+    const overlay = document.createElement('div');
+    overlay.className = 'confirm-overlay';
+
+    overlay.innerHTML = `
+        <div class="confirm-modal">
+            <h3>${title}</h3>
+            <p>${message}</p>
+            <div class="confirm-actions">
+                <button class="confirm-btn no">Cancel</button>
+                <button class="confirm-btn yes">Yes, Proceed</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('.no').onclick = () => {
+        overlay.remove();
+    };
+
+    overlay.querySelector('.yes').onclick = () => {
+        overlay.remove();
+        callback();
+    };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Initialize settings (theme and language)
+    initializeSettings();
+
+    // Mobile Menu Toggle
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const navUl = document.querySelector('nav ul');
+    const nav = document.querySelector('nav');
+
+    if (hamburgerBtn && nav) {
+        hamburgerBtn.addEventListener('click', () => {
+            nav.classList.toggle('show');
+        });
+    }
+
+    // Dynamic Navigation
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+        const user = JSON.parse(userStr);
+        const loginLink = document.querySelector('nav a[href="login.html"]');
+        if (loginLink) {
+            const currentLang = localStorage.getItem('language') || 'en';
+            loginLink.textContent = currentLang === 'en' ? 'Profile' : 'الملف الشخصي';
+            loginLink.href = 'profile.html';
+        }
+
+        // Admin Link
+        if (user.role === 'admin') {
+            if (!document.querySelector('nav a[href="admin.html"]')) {
+                const adminLi = document.createElement('li');
+                const currentLang = localStorage.getItem('language') || 'en';
+                adminLi.innerHTML = `<a href="admin.html">${currentLang === 'en' ? 'Admin' : 'المسؤول'}</a>`;
+                const menuLink = document.querySelector('nav a[href="menu.html"]');
+                if (menuLink && menuLink.parentElement) {
+                    menuLink.parentElement.after(adminLi);
+                } else {
+                    navUl.appendChild(adminLi);
+                }
+            }
+        }
+    }
+
+    // Page Specific Logic
+    const path = window.location.pathname;
+    if (path.includes('login.html') || path.includes('register.html')) {
+        setupLogin();
+    } else if (path.includes('menu.html')) {
+        loadProducts();
+    } else if (path.includes('profile.html')) {
+        setupProfile();
+    } else if (path.includes('cart.html')) {
+        loadCart();
+    } else if (path.includes('admin.html')) {
+        setupAdmin();
+    } else {
+        // Load user current order on home/index page
+        loadUserCurrentOrder();
+    }
+});
+
+// Global variable to store current order
+let currentOrder = null;
+
+function loadUserCurrentOrder() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    // FIX: Change /api/orders to /api/orders/active
+    fetch('/api/orders/active', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    })
+        .then(res => {
+            if (!res.ok) throw new Error('Could not fetch active order');
+            return res.json();
+        })
+        .then(order => {
+            // If there is no active order, the backend returns null or empty
+            if (order && order.id) {
+                currentOrder = order;
+                showOrderTracker(order);
+            } else {
+                console.log("No active order found for this user.");
+                // Hide the container if it's empty
+                const container = document.getElementById('current-order-container');
+                if (container) container.style.display = 'none';
+            }
+        })
+        .catch(err => {
+            console.error('Error loading active order:', err);
+        });
+}
+
+function showOrderTracker(order) {
+    const container = document.getElementById('current-order-container');
+    const tracker = document.getElementById('order-status-tracker');
+
+    if (!container || !tracker) return;
+
+    container.style.display = 'block';
+
+    const statuses = ['pending', 'accepted', 'ready', 'completed'];
+    const statusLabels = {
+        'pending': 'Order Placed',
+        'accepted': 'Preparing',
+        'ready': 'Ready',
+        'completed': 'Completed'
+    };
+
+    const currentIndex = statuses.indexOf(order.status);
+
+    tracker.innerHTML = `
+        <p><strong>Order #${order.id}</strong> - <span class="status-badge ${order.status}">${order.status}</span></p>
+        <div class="status-tracker">
+            ${statuses.map((status, index) => `
+                <div class="status-step">
+                    <div class="status-circle ${index <= currentIndex ? (index < currentIndex ? 'completed' : 'active') : ''}">
+                        ${index <= currentIndex ? '✓' : (index + 1)}
+                    </div>
+                    <div class="status-label">${statusLabels[status]}</div>
+                </div>
+            `).join('')}
+        </div>
+        <p style="text-align: center; margin-top: 1rem; color: #666;">
+            ${order.status === 'ready' ? '🎉 Your order is ready for pickup!' :
+            order.status === 'accepted' ? '👨‍🍳 Your order is being prepared...' :
+                order.status === 'pending' ? '⏳ Waiting for confirmation...' :
+                    '✅ Order completed'}
+        </p>
+    `;
+}
+
+function showReceipt() {
+    if (!currentOrder) return;
+
+    const modal = document.getElementById('receipt-modal');
+    const orderNumber = document.getElementById('receipt-order-number');
+    const items = document.getElementById('receipt-items');
+    const total = document.getElementById('receipt-total');
+    const time = document.getElementById('receipt-time');
+    const status = document.getElementById('receipt-status');
+
+    orderNumber.textContent = `Order #${currentOrder.id}`;
+
+    items.innerHTML = currentOrder.items.map(item => `
+        <div class="receipt-item">
+            <span>${item.product_name} x${item.quantity}</span>
+            <span>${(item.quantity * item.price_at_time).toFixed(2)} LYD</span>
+        </div>
+    `).join('');
+
+    total.innerHTML = `
+        <span>TOTAL:</span>
+        <span>${currentOrder.total_amount.toFixed(2)} LYD</span>
+    `;
+
+    time.textContent = `Order Time: ${new Date(currentOrder.created_at).toLocaleString()}`;
+    status.innerHTML = `Status: <span class="status-badge ${currentOrder.status}">${currentOrder.status}</span>`;
+
+    modal.style.display = 'flex';
+}
+
+function closeReceipt() {
+    const modal = document.getElementById('receipt-modal');
+    modal.style.display = 'none';
+}
+
+function showOrderHistory(orders) {
+    const container = document.getElementById('order-history-container');
+    const list = document.getElementById('order-history-list');
+
+    if (!container || !list) return;
+
+    container.style.display = 'block';
+
+    list.innerHTML = orders.map(order => `
+        <div class="order-history-item">
+            <div class="order-history-header">
+                <h4>Order #${order.id}</h4>
+                <span class="status-badge ${order.status}">${order.status}</span>
+            </div>
+            <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
+            <p><strong>Total:</strong> ${order.total_amount.toFixed(2)} LYD</p>
+        </div>
+    `).join('');
+}
+
+
+// --- Admin Logic ---
+function setupAdmin() {
+    const form = document.getElementById('add-product-form');
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const description = document.getElementById('description').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const category = document.getElementById('category').value;
+            const image_url = document.getElementById('image_url').value;
+
+            const token = localStorage.getItem('token');
+
+            fetch('/api/products/admin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ name, description, price, category, image_url })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        showToast('Error: ' + data.error, 'error');
+                    } else {
+                        showToast('Product added successfully!', 'success');
+                        form.reset();
+                    }
+                })
+                .catch(err => console.error(err));
+        });
+    }
+
+    // Initial load for active section (if any)
+    const activeBtn = document.querySelector('.sidebar button.active');
+    if (activeBtn && activeBtn.textContent.includes('Orders')) {
+        loadAdminOrders();
+    }
+}
+
+// --- Profile Logic ---
+function setupProfile() {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) {
+        window.location.href = 'login.html';
+        return;
+    }
+    const user = JSON.parse(userStr);
+
+    const usernameInput = document.getElementById('profile-username');
+    const emailInput = document.getElementById('profile-email');
+
+    if (usernameInput) usernameInput.value = user.username;
+    if (emailInput) emailInput.value = user.email;
+
+    const profileForm = document.getElementById('profile-form');
+    if (profileForm) {
+        profileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('profile-username').value;
+            const email = document.getElementById('profile-email').value;
+            const password = document.getElementById('profile-password').value;
+
+            const updateData = { username, email };
+            if (password) updateData.password = password;
+
+            const token = localStorage.getItem('token');
+            fetch('/api/users/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(updateData)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    showToast(data.message || 'Profile updated!', 'success');
+                })
+                .catch(err => console.error(err));
+        });
+    }
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', logout);
+    }
+
+    // Dark Mode Toggle
+    const darkModeBtn = document.getElementById('dark-mode-btn');
+    if (darkModeBtn) {
+        // Set initial icon based on current theme
+        const isDark = document.body.classList.contains('dark-mode');
+        const icon = document.getElementById('dark-mode-icon');
+        if (icon) {
+            icon.textContent = isDark ? '☀️' : '🌙';
+        }
+
+        darkModeBtn.addEventListener('click', toggleDarkMode);
+    }
+
+    // Language Toggle
+    const translateBtn = document.getElementById('translate-btn');
+    if (translateBtn) {
+        translateBtn.addEventListener('click', toggleLanguage);
+    }
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'index.html';
+}
+
+// --- Product Logic ---
+// --- Product & Menu Logic ---
+let allProducts = [];
+let currentCategory = 'all';
+
+async function loadProducts() {
+    await loadCategoriesForSidebar();
+    const productList = document.getElementById('product-list');
+    if (!productList) return;
+
+    productList.innerHTML = '<p>Loading...</p>';
+
+    try {
+        const response = await fetch('/api/products');
+        if (!response.ok) throw new Error('Failed to fetch products');
+
+        allProducts = await response.json(); // Store for client-side filtering
+        renderProducts(allProducts);
+
+    } catch (error) {
+        console.error('Error:', error);
+        productList.innerHTML = '<p>Error loading products.</p>';
+    }
+}
+
+async function loadCategoriesForSidebar() {
+    const list = document.getElementById('menu-categories');
+    if (!list) return;
+
+    try {
+        const res = await fetch('/api/categories');
+        const categories = await res.json();
+
+        // Build list without overriding background/color via inline styles
+        let html = `
+            <li>
+                <button onclick="filterByCategory('all')" class="category-btn active" data-cat="all">
+                    All Items
+                </button>
+            </li>
+        `;
+
+        categories.forEach(cat => {
+            html += `
+                <li>
+                    <button onclick="filterByCategory('${cat.name}')" class="category-btn" data-cat="${cat.name}">
+                        ${cat.name}
+                    </button>
+                </li>
+            `;
+        });
+        list.innerHTML = html;
+    } catch (err) { console.error(err); }
+}
+
+function filterByCategory(category) {
+    currentCategory = category;
+
+    // Update UI
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.cat === category) {
+            btn.classList.add('active');
+        }
+    });
+
+    document.getElementById('current-category-title').textContent = category === 'all' ? 'All Items' : category;
+
+    // Trigger filter
+    filterMenu();
+}
+
+function filterMenu() {
+    const searchQuery = document.getElementById('menu-search').value.toLowerCase();
+
+    const filtered = allProducts.filter(p => {
+        const matchesCategory = currentCategory === 'all' || p.category === currentCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery) || (p.description && p.description.toLowerCase().includes(searchQuery));
+        return matchesCategory && matchesSearch;
+    });
+
+    renderProducts(filtered);
+}
+
+function renderProducts(products) {
+    const productList = document.getElementById('product-list');
+    const countSpan = document.getElementById('item-count');
+
+    if (countSpan) countSpan.textContent = `${products.length} items`;
+
+    if (products.length === 0) {
+        productList.innerHTML = '<p>No products found.</p>';
+        return;
+    }
+
+    productList.innerHTML = '';
+    products.forEach(product => {
+        const productCard = document.createElement('div');
+        productCard.className = 'product-card';
+
+        const imagePath = product.image_url ? `/${product.image_url}` : 'images/logo.png';
+
+        productCard.innerHTML = `
+            <img src="${imagePath}" alt="${product.name}">
+            <h4>${product.name}</h4>
+            <p>${product.description || ''}</p>
+            <div class="product-footer">
+                <span class="product-price">${product.price.toFixed(2)} LYD</span>
+                <button onclick="addToCart(${product.id})">Add to Cart</button>
+            </div>
+        `;
+        productList.appendChild(productCard);
+    });
+}
+
+// --- Cart Logic ---
+function addToCart(productId) {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showToast('Please login to add items to cart.', 'info');
+        // window.location.href = 'login.html'; // Optional: Redirect or just show message
+        return;
+    }
+
+    const quantity = 1;
+
+    fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ productId, quantity })
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                showToast('Error: ' + data.error, 'error');
+            } else {
+                showToast('Item added to cart!', 'success');
+            }
+        })
+        .catch(err => console.error('Error adding to cart:', err));
+}
+
+function loadCart() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        window.location.href = 'login.html';
+        return;
+    }
+
+    fetch('/api/cart', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    })
+        .then(res => res.json())
+        .then(cart => {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalElement = document.getElementById('cart-total-amount');
+
+            if (!cartItemsContainer) return;
+
+            cartItemsContainer.innerHTML = '';
+
+            if (!cart || !cart.items || cart.items.length === 0) {
+                cartItemsContainer.innerHTML = '<tr><td colspan="5" style="text-align: center;">Your cart is empty.</td></tr>';
+                cartTotalElement.textContent = '0.00';
+                return;
+            }
+
+            cart.items.forEach(item => {
+                const row = document.createElement('tr');
+                const imagePath = item.image_url ? `/${item.image_url}` : 'images/logo.png';
+
+                row.innerHTML = `
+                    <td data-label="Product">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <img src="${imagePath}" alt="${item.name}" 
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <span style="font-weight: 600;">${item.name}</span>
+                        </div>
+                    </td>
+                    <td data-label="Price">${item.price.toFixed(2)} LYD</td>
+                    <td data-label="Quantity">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <button onclick="updateCartItem(${item.id}, ${item.quantity - 1})" class="qty-btn">-</button>
+                            <span style="min-width: 25px; text-align: center; font-weight: bold;">${item.quantity}</span>
+                            <button onclick="updateCartItem(${item.id}, ${item.quantity + 1})" class="qty-btn">+</button>
+                        </div>
+                    </td>
+                    <td data-label="Total" style="font-weight: 700; color: #b71c1c;">${item.total.toFixed(2)} LYD</td>
+                    <td data-label="Action">
+                        <button onclick="removeFromCart(${item.id})" class="delete-btn">
+                            <span style="font-size: 1.2rem;">&times;</span>
+                        </button>
+                    </td>
+                `;
+                cartItemsContainer.appendChild(row);
+            });
+
+            cartTotalElement.textContent = cart.total.toFixed(2);
+        })
+        .catch(err => console.error('Error loading cart:', err));
+}
+
+function updateCartItem(itemId, newQuantity) {
+    const token = localStorage.getItem('token');
+
+    if (newQuantity <= 0) {
+        removeFromCart(itemId);
+        return;
+    }
+
+    fetch(`/api/cart/${itemId}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ quantity: newQuantity })
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                showToast('Error: ' + data.error, 'error');
+            } else {
+                loadCart(); // Reload to update totals
+            }
+        })
+        .catch(err => console.error(err));
+}
+
+function removeFromCart(itemId) {
+    const token = localStorage.getItem('token');
+
+    showConfirm('Remove Item', 'Are you sure you want to remove this item from your cart?', () => {
+        fetch(`/api/cart/${itemId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    showToast('Error: ' + data.error, 'error');
+                } else {
+                    loadCart(); // Reload cart
+                }
+            })
+            .catch(err => console.error(err));
+    });
+}
+
+function checkout() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    showConfirm('Finalize Order', 'Ready to place your order with Saraya Eats?', () => {
+        // Disable button to prevent double submit
+        const btn = document.querySelector('.checkout-btn');
+        if (btn) btn.disabled = true;
+
+        fetch('/api/orders/checkout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (btn) btn.disabled = false;
+                if (data.error) {
+                    showToast('Error: ' + data.error, 'error');
+                } else {
+                    showToast('Order placed successfully!', 'success');
+                    window.location.href = 'index.html';
+                }
+            })
+            .catch(err => {
+                if (btn) btn.disabled = false;
+                console.error(err);
+            });
+    });
+}
+
+function loadAdminOrders() {
+    const token = localStorage.getItem('token');
+    fetch('/api/orders', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    })
+        .then(res => {
+            if (!res.ok) throw new Error('Unauthorized or Server Error');
+            return res.json();
+        })
+        .then(orders => {
+            const container = document.getElementById('orders-list');
+            if (!container) return;
+
+            container.innerHTML = '';
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<p>No orders found.</p>';
+                return;
+            }
+
+            orders.forEach(order => {
+                const orderCard = document.createElement('div');
+                orderCard.className = 'order-card';
+
+                // We add (order.items || []) to prevent the "map of undefined" error
+                const itemsHtml = (order.items || []).map(item => `
+                <tr>
+                    <td data-label="Item">${item.product_name}</td>
+                    <td data-label="Qty">${item.quantity}</td>
+                    <td data-label="Price">${(item.price_at_time || 0).toFixed(2)} LYD</td>
+                    <td data-label="Total">${((item.quantity || 0) * (item.price_at_time || 0)).toFixed(2)} LYD</td>
+                </tr>
+            `).join('');
+
+                orderCard.innerHTML = `
+                <div class="order-header" onclick="toggleOrderDetails(${order.id})">
+                    <div class="order-summary">
+                        <h3>Order #${order.id}</h3>
+                        <p><strong>Customer:</strong> ${order.username || 'Unknown'}</p>
+                        <span class="status-badge ${order.status}">${order.status}</span>
+                    </div>
+                    <button class="expand-btn">▼</button>
+                </div>
+                <div class="order-details" id="order-details-${order.id}" style="display: none; padding: 15px; border-top: 1px solid #eee;">
+                    <table style="width:100%; text-align:left;">
+                        <thead>
+                            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+                        </thead>
+                        <tbody>${itemsHtml}</tbody>
+                    </table>
+                    <div class="order-actions" style="margin-top:15px;">
+                        ${getActionButtons(order)}
+                    </div>
+                </div>
+            `;
+                container.appendChild(orderCard);
+            });
+        })
+        .catch(err => {
+            console.error('Frontend Error:', err);
+            const container = document.getElementById('orders-list');
+            if (container) container.innerHTML = `<p style="color:red;">Error loading orders. Please refresh.</p>`;
+        });
+}
+
+// Helper function to keep code clean
+function getActionButtons(order) {
+    if (order.status === 'pending') {
+        return `<button class="accept-btn" onclick="updateOrderStatus(${order.id}, 'accepted')">Accept</button>`;
+    } else if (order.status === 'accepted') {
+        return `<button class="ready-btn" onclick="updateOrderStatus(${order.id}, 'ready')">Mark Ready</button>`;
+    } else if (order.status === 'ready') {
+        return `<button class="complete-btn" onclick="updateOrderStatus(${order.id}, 'completed')">Complete</button>`;
+    }
+    return '';
+}
+
+function toggleOrderDetails(orderId) {
+    const details = document.getElementById(`order-details-${orderId}`);
+    const button = document.getElementById(`expand-btn-${orderId}`);
+    if (details.style.display === 'none') {
+        details.style.display = 'block';
+        button.textContent = '▲';
+    } else {
+        details.style.display = 'none';
+        button.textContent = '▼';
+    }
+}
+
+
+function updateOrderStatus(orderId, status) {
+    const token = localStorage.getItem('token');
+    fetch(`/api/orders/${orderId}/status`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                showToast('Error: ' + data.error, 'error');
+            } else {
+                loadAdminOrders(); // Refresh list
+            }
+        })
+        .catch(err => console.error(err));
+}
+
+// --- Login Logic ---
+function setupLogin() {
+    console.log('setupLogin called');
+    const form = document.getElementById('login-form');
+    if (form) {
+        console.log('Login form found, attaching listener');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            console.log('Login form submitted');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/users/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Login successful!', 'success');
+                    // Store user info and token
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    localStorage.setItem('token', data.token);
+                    window.location.href = 'index.html';
+                } else {
+                    showToast('Login failed: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error logging in:', error);
+                showToast('An error occurred. Please try again.', 'error');
+            }
+        });
+    } else {
+        console.error('Login form NOT found');
+    }
+}
+
+// Mark order as done (user picked it up)
+function markOrderDone() {
+    if (!currentOrder) return;
+
+    const token = localStorage.getItem('token');
+    fetch(`/api/orders/${currentOrder.id}/status`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status: 'completed' })
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                showToast('Error: ' + data.error, 'error');
+            } else {
+                // Reload orders to refresh the display
+                loadUserCurrentOrder();
+            }
+        })
+        .catch(err => console.error(err));
+}

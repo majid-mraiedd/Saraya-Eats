@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Saraya Eats</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Internal styles moved to styles.css -->
+</head>
+
+<body>
+    <header>
+        <button class="hamburger" id="hamburger-btn">☰</button>
+        <div class="logo-container">
+            <img src="images/logo.png" alt="Saraya Hamra University Logo" class="logo">
+            <h1>Saraya Eats</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="menu.html">Menu</a></li>
+                <li><a href="cart.html">Cart</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <div class="login-container">
+            <h2 style="text-align: center; color: #b71c1c; margin-bottom: 1.5rem;">Student Registration</h2>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="university_id">University ID</label>
+                    <input type="text" id="university_id" required placeholder="e.g., 2024001">
+                </div>
+                <div class="form-group">
+                    <label for="full_name">Full Name</label>
+                    <input type="text" id="full_name" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required placeholder="student@saraya.edu">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="login-btn">Register</button>
+            </form>
+            <p style="text-align: center; margin-top: 1rem;">
+                Already have an account? <a href="login.html" style="color: #d32f2f;">Login here</a>
+            </p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Saraya Eats. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Inline script for registration logic as requested
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const universityId = document.getElementById('university_id').value;
+            const fullName = document.getElementById('full_name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Mapping University ID to username as per schema requirements
+            const userData = {
+                username: universityId,
+                email: email,
+                password: password,
+                // fullName is sent but might be ignored by backend if not in schema yet
+                fullName: fullName
+            };
+
+            try {
+                const response = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Registration Successful! You can now log in.', 'success');
+                    setTimeout(() => window.location.href = 'login.html', 1500);
+                } else {
+                    showToast('Registration Failed: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('An error occurred during registration.', 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>
