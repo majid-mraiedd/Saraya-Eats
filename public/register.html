@@ -42,10 +42,6 @@
                     <input type="text" id="full_name" required placeholder="John Doe">
                 </div>
                 <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input type="email" id="email" required placeholder="student@saraya.edu">
-                </div>
-                <div class="form-group">
                     <label for="password">Password</label>
                     <input type="password" id="password" required>
                 </div>
@@ -79,15 +75,9 @@
 
             const universityId = document.getElementById('university_id').value;
             const fullName = document.getElementById('full_name').value;
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
-
-            // Mapping University ID to username as per schema requirements
             const userData = {
                 username: universityId,
-                email: email,
                 password: password,
-                // fullName is sent but might be ignored by backend if not in schema yet
                 fullName: fullName
             };
 

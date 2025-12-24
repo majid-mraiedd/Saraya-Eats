@@ -3,7 +3,7 @@ const userModel = require('../models/userModel');
 
 const registerUser = (userData, callback) => {
     // Basic validation
-    if (!userData.username || !userData.password || !userData.email) {
+    if (!userData.username || !userData.password) {
         return callback(new Error('Missing required fields'));
     }
 
@@ -25,8 +25,8 @@ const registerUser = (userData, callback) => {
     });
 };
 
-const loginUser = (email, password, callback) => {
-    userModel.findUserByEmail(email, (err, user) => {
+const loginUser = (username, password, callback) => {
+    userModel.findUserByUsername(username, (err, user) => {
         if (err) {
             return callback(err);
         }

@@ -9,27 +9,27 @@ const register = (req, res) => {
         if (err) {
             return res.status(400).json({ error: err.message });
         }
-        res.status(201).json({ message: 'User registered successfully', user: { id: user.id, username: user.username, email: user.email } });
+        res.status(201).json({ message: 'User registered successfully', user: { id: user.id, username: user.username } });
     });
 };
 
 const login = (req, res) => {
-    const { email, password } = req.body;
-    if (!email || !password) {
-        return res.status(400).json({ error: 'Email and password are required' });
+    const { username, password } = req.body;
+    if (!username || !password) {
+        return res.status(400).json({ error: 'Username and password are required' });
     }
-    userService.loginUser(email, password, (err, user) => {
+    userService.loginUser(username, password, (err, user) => {
         if (err) {
             return res.status(401).json({ error: err.message });
         }
 
         const token = jwt.sign(
-            { id: user.id, email: user.email, role: user.role },
+            { id: user.id, username: user.username, role: user.role },
             SECRET_KEY,
             { expiresIn: '1h' }
         );
 
-        res.json({ message: 'Login successful', token, user: { id: user.id, username: user.username, email: user.email, role: user.role } });
+        res.json({ message: 'Login successful', token, user: { id: user.id, username: user.username, role: user.role } });
     });
 };
 

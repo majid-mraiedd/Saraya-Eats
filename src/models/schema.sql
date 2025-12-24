@@ -3,7 +3,6 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL,
     role TEXT DEFAULT 'student', -- 'student', 'admin', 'staff'
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

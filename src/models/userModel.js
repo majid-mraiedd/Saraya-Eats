@@ -1,10 +1,17 @@
 const db = require('../config/database');
 
 const createUser = (user, callback) => {
-    const { username, password, email } = user;
-    const sql = `INSERT INTO users (username, password, email) VALUES (?, ?, ?)`;
-    db.run(sql, [username, password, email], function (err) {
-        callback(err, { id: this.lastID, ...user });
+    const { username, password } = user;
+    const sql = `INSERT INTO users (username, password) VALUES (?, ?)`;
+    db.run(sql, [username, password], function (err) {
+        callback(err, { id: this.lastID, username, role: 'student' });
+    });
+};
+
+const findUserByUsername = (username, callback) => {
+    const sql = `SELECT * FROM users WHERE username = ?`;
+    db.get(sql, [username], (err, row) => {
+        callback(err, row);
     });
 };
 
@@ -16,16 +23,16 @@ const findUserByEmail = (email, callback) => {
 };
 
 const findUserById = (id, callback) => {
-    const sql = `SELECT id, username, email, role, created_at FROM users WHERE id = ?`;
+    const sql = `SELECT id, username, role, created_at FROM users WHERE id = ?`;
     db.get(sql, [id], (err, row) => {
         callback(err, row);
     });
 };
 
 const updateUser = (id, userData, callback) => {
-    const { username, email, password } = userData;
-    let sql = `UPDATE users SET username = ?, email = ?`;
-    let params = [username, email];
+    const { username, password } = userData;
+    let sql = `UPDATE users SET username = ?`;
+    let params = [username];
 
     if (password) {
         sql += `, password = ?`;
@@ -42,6 +49,7 @@ const updateUser = (id, userData, callback) => {
 
 module.exports = {
     createUser,
+    findUserByUsername,
     findUserByEmail,
     findUserById,
     updateUser

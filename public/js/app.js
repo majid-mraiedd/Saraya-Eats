@@ -459,20 +459,17 @@ function setupProfile() {
     const user = JSON.parse(userStr);
 
     const usernameInput = document.getElementById('profile-username');
-    const emailInput = document.getElementById('profile-email');
 
     if (usernameInput) usernameInput.value = user.username;
-    if (emailInput) emailInput.value = user.email;
 
     const profileForm = document.getElementById('profile-form');
     if (profileForm) {
         profileForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const username = document.getElementById('profile-username').value;
-            const email = document.getElementById('profile-email').value;
             const password = document.getElementById('profile-password').value;
 
-            const updateData = { username, email };
+            const updateData = { username };
             if (password) updateData.password = password;
 
             const token = localStorage.getItem('token');
@@ -997,14 +994,14 @@ function setupLogin() {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             console.log('Login form submitted');
-            const email = document.getElementById('email').value;
+            const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
 
             try {
                 const response = await fetch('/api/users/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify({ username, password })
                 });
 
                 const data = await response.json();
