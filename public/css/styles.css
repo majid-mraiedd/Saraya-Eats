@@ -3042,9 +3042,9 @@ body.dark-mode .qty-control {
 /* Scroll to Top Button */
 .scroll-top-btn {
     position: fixed;
-    bottom: 90px;
-    /* Above the floating cart */
-    right: 30px;
+    bottom: 110px;
+    right: 37.5px;
+    /* Aligned centered with 65px cart (30 + (65-50)/2) */
     width: 50px;
     height: 50px;
     background: white;
@@ -3061,6 +3061,14 @@ body.dark-mode .qty-control {
     visibility: hidden;
     transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     transform: translateY(20px);
+}
+
+@media (max-width: 768px) {
+    .scroll-top-btn {
+        bottom: 95px;
+        right: 22.5px;
+        /* Aligned with 55px mobile cart (20 + (55-50)/2) */
+    }
 }
 
 .scroll-top-btn.show {
