@@ -2474,12 +2474,13 @@ body.dark-mode .confirm-btn.no {
     background: #2a2a2a;
     color: #eee;
 }
+
 /* Menu Landing Section */
 #menu-landing {
     height: 90vh;
     width: 100%;
     position: relative;
-    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.6)), url('../images/menu-hero.png');
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url('../images/menu-hero.png');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -2503,7 +2504,7 @@ body.dark-mode .confirm-btn.no {
     font-weight: 800;
     margin-bottom: 1.5rem;
     line-height: 1.1;
-    text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
 }
 
 .landing-subtitle {
@@ -2513,13 +2514,13 @@ body.dark-mode .confirm-btn.no {
     letter-spacing: 1px;
 }
 
-/* The Big Round Red Button */
+/* The Big Capsule Red Button */
 .menu-go-btn {
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
+    width: 260px;
+    height: 70px;
+    border-radius: 50px;
     background-color: #d32f2f;
-    border: 8px solid rgba(255,255,255,0.2);
+    border: 8px solid rgba(255, 255, 255, 0.2);
     color: white;
     font-size: 1.2rem;
     font-weight: 800;
@@ -2538,7 +2539,7 @@ body.dark-mode .confirm-btn.no {
     transform: scale(1.1) rotate(5deg);
     background-color: #b71c1c;
     box-shadow: 0 15px 45px rgba(211, 47, 47, 0.7);
-    border-color: rgba(255,255,255,0.4);
+    border-color: rgba(255, 255, 255, 0.4);
 }
 
 .menu-go-btn span {
@@ -2584,13 +2585,27 @@ body.dark-mode .confirm-btn.no {
 }
 
 @keyframes scrollMouse {
-    0% { opacity: 1; transform: translateX(-50%) translateY(0); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    0% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
 }
 
 @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Responsive Menu Hero */
@@ -2598,14 +2613,14 @@ body.dark-mode .confirm-btn.no {
     .landing-title {
         font-size: 2.5rem;
     }
-    
+
     .landing-subtitle {
         font-size: 1.1rem;
     }
 
     .menu-go-btn {
-        width: 140px;
-        height: 140px;
-        font-size: 1rem;
+        width: 200px;
+        height: 60px;
+        font-size: 1.1rem;
     }
 }
