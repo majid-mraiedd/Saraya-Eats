@@ -212,6 +212,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         }
+
+        // Orders Link
+        if (!document.querySelector('nav a[href="orders.html"]')) {
+            const ordersLi = document.createElement('li');
+            const currentLang = localStorage.getItem('language') || 'en';
+            ordersLi.innerHTML = `<a href="orders.html">${currentLang === 'en' ? 'Orders' : 'الطلبات'}</a>`;
+            const profileLink = document.querySelector('nav a[href="profile.html"]');
+            if (profileLink && profileLink.parentElement) {
+                profileLink.parentElement.before(ordersLi);
+            }
+        }
     } else {
         // Smart redirection for new users
         const loginLink = document.querySelector('nav a[href="login.html"]');
@@ -244,6 +255,8 @@ document.addEventListener('DOMContentLoaded', () => {
         loadCart();
     } else if (path.includes('admin.html')) {
         setupAdmin();
+    } else if (path.includes('orders.html')) {
+        loadUserOrderHistory();
     } else {
         // Load user current order on home/index page
         loadUserCurrentOrder();
@@ -252,6 +265,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.getElementById('product-list')) {
             loadProducts();
         }
+    }
+
+    // Scroll to Top Logic
+    const scrollTopBtn = document.getElementById('scroll-to-top');
+    if (scrollTopBtn) {
+        window.onscroll = () => {
+            if (document.body.scrollTop > 500 || document.documentElement.scrollTop > 500) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+        };
     }
 
     // Initialize Socket.io
@@ -308,6 +333,44 @@ function setupSocket() {
 
 // Global variable to store current order
 let currentOrder = null;
+
+function loadUserOrderHistory() {
+    const token = localStorage.getItem('token');
+    const container = document.getElementById('orders-history-list');
+    if (!container || !token) return;
+
+    fetch('/api/orders', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    })
+        .then(res => res.json())
+        .then(orders => {
+            container.innerHTML = '';
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">You haven\'t placed any orders yet.</p>';
+                return;
+            }
+
+            orders.forEach(order => {
+                const date = new Date(order.created_at).toLocaleDateString('en-GB', {
+                    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                const card = document.createElement('div');
+                card.className = 'history-order-card';
+                card.innerHTML = `
+                <div class="history-order-header">
+                    <div class="order-id">Order #${order.id}</div>
+                    <div class="order-date">${date}</div>
+                </div>
+                <div class="history-order-body">
+                    <div class="order-status status-${order.status.toLowerCase()}">${order.status}</div>
+                    <div class="order-total">${order.total_amount.toFixed(2)} LYD</div>
+                </div>
+            `;
+                container.appendChild(card);
+            });
+        })
+        .catch(err => console.error('Error loading order history:', err));
+}
 
 function loadUserCurrentOrder() {
     const token = localStorage.getItem('token');

@@ -205,15 +205,6 @@ main {
     background-color: #000;
 }
 
-/* Footer */
-footer {
-    text-align: center;
-    padding: 2rem;
-    background-color: #222;
-    color: #aaa;
-    margin-top: 4rem;
-    font-size: 0.9rem;
-}
 
 .hamburger {
     display: none;
@@ -3046,4 +3037,188 @@ body.dark-mode .cart-summary {
 
 body.dark-mode .qty-control {
     background: #333;
+}
+
+/* Scroll to Top Button */
+.scroll-top-btn {
+    position: fixed;
+    bottom: 90px;
+    /* Above the floating cart */
+    right: 30px;
+    width: 50px;
+    height: 50px;
+    background: white;
+    color: #b71c1c;
+    border: 2px solid #b71c1c;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transform: translateY(20px);
+}
+
+.scroll-top-btn.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+    background: #b71c1c;
+    color: white;
+    transform: translateY(-5px);
+}
+
+/* Enhanced Footer */
+footer {
+    background: #1a1a1a;
+    color: #eee;
+    padding: 0;
+    margin-top: 5rem;
+    border-top: 4px solid #b71c1c;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+}
+
+.footer-section h3 {
+    color: white;
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.footer-section p {
+    color: #aaa;
+    margin-bottom: 0.8rem;
+    font-size: 0.95rem;
+}
+
+.social-icons {
+    display: flex;
+    gap: 15px;
+    margin-top: 1rem;
+}
+
+.social-icons a {
+    width: 40px;
+    height: 40px;
+    background: #333;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.social-icons a:hover {
+    background: #b71c1c;
+    transform: translateY(-5px);
+}
+
+.footer-bottom {
+    background: #111;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    color: #666;
+    font-size: 0.85rem;
+    border-top: 1px solid #222;
+}
+
+/* Order History Cards */
+.history-order-card {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    margin-bottom: 15px;
+    border: 1px solid #f0f0f0;
+    transition: transform 0.3s ease;
+}
+
+.history-order-card:hover {
+    transform: translateX(5px);
+}
+
+.history-order-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    border-bottom: 1px dashed #eee;
+    padding-bottom: 10px;
+}
+
+.order-id {
+    font-weight: 800;
+    color: #333;
+}
+
+.order-date {
+    color: #999;
+    font-size: 0.85rem;
+}
+
+.history-order-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-total {
+    font-weight: 800;
+    color: #b71c1c;
+    font-size: 1.1rem;
+}
+
+.order-status {
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.order-status.status-pending {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.order-status.status-accepted {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.order-status.status-ready {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.order-status.status-completed {
+    background: #f5f5f5;
+    color: #757575;
+}
+
+body.dark-mode .history-order-card {
+    background: #1e1e1e;
+    border-color: #333;
+}
+
+body.dark-mode .order-id {
+    color: white;
 }
