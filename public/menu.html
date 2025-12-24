@@ -19,36 +19,40 @@
             <ul>
                 <li><a href="index.html">Home</a></li>
                 <li><a href="menu.html">Menu</a></li>
-                <li><a href="cart.html">Cart</a></li>
                 <li><a href="login.html">Login</a></li>
             </ul>
         </nav>
     </header>
 
     <main class="menu-layout">
-    <aside class="menu-sidebar">
-        <div class="search-box">
-            <input type="text" id="menu-search" placeholder="Search menu..." onkeyup="filterMenu()">
-        </div>
+        <aside class="menu-sidebar">
+            <div class="search-box">
+                <input type="text" id="menu-search" placeholder="Search menu..." onkeyup="filterMenu()">
+            </div>
 
-        <div class="category-list">
-            <h3>Categories</h3>
-            <ul id="menu-categories">
-                <li>
-                    <button onclick="filterByCategory('all')" class="category-btn active">All Items</button>
-                </li>
-            </ul>
-        </div>
-    </aside>
+            <div class="category-list">
+                <h3>Categories</h3>
+                <ul id="menu-categories">
+                    <li>
+                        <button onclick="filterByCategory('all')" class="category-btn active">All Items</button>
+                    </li>
+                </ul>
+            </div>
+        </aside>
 
-    <section id="products-container">
-        <div class="menu-header">
-            <h2 id="current-category-title">All Items</h2>
-            <span id="item-count"></span>
-        </div>
-        <div id="product-list"></div>
-    </section>
-</main>
+        <section id="products-container">
+            <div class="menu-header">
+                <h2 id="current-category-title">All Items</h2>
+                <span id="item-count"></span>
+            </div>
+            <div id="product-list"></div>
+        </section>
+    </main>
+
+    <a href="cart.html" class="floating-cart" id="floating-cart">
+        🛒
+        <span class="cart-count-badge" id="cart-count">0</span>
+    </a>
 
     <footer>
         <p>&copy; 2024 Saraya Eats. All rights reserved.</p>

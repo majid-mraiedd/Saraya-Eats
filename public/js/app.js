@@ -218,6 +218,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Socket.io
     setupSocket();
+
+    // Update cart badge
+    updateCartBadge();
 });
 
 // Real-time updates with Socket.io
@@ -648,9 +651,39 @@ function addToCart(productId) {
                 showToast('Error: ' + data.error, 'error');
             } else {
                 showToast('Item added to cart!', 'success');
+                updateCartBadge(); // Update badge count
             }
         })
         .catch(err => console.error('Error adding to cart:', err));
+}
+
+function updateCartBadge() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        const fab = document.getElementById('floating-cart');
+        if (fab) fab.style.display = 'none';
+        return;
+    }
+
+    fetch('/api/cart', {
+        headers: { 'Authorization': `Bearer ${token}` }
+    })
+        .then(res => res.json())
+        .then(cart => {
+            const badge = document.getElementById('cart-count');
+            const fab = document.getElementById('floating-cart');
+
+            if (badge) {
+                const totalItems = cart.items ? cart.items.reduce((sum, item) => sum + item.quantity, 0) : 0;
+                badge.textContent = totalItems;
+
+                // Show/hide badge if empty (optional)
+                badge.style.display = totalItems > 0 ? 'flex' : 'none';
+            }
+
+            if (fab) fab.style.display = 'flex';
+        })
+        .catch(err => console.error('Error updating cart badge:', err));
 }
 
 function loadCart() {
@@ -735,6 +768,7 @@ function updateCartItem(itemId, newQuantity) {
                 showToast('Error: ' + data.error, 'error');
             } else {
                 loadCart(); // Reload to update totals
+                updateCartBadge(); // Update badge
             }
         })
         .catch(err => console.error(err));
@@ -754,6 +788,7 @@ function removeFromCart(itemId) {
                     showToast('Error: ' + data.error, 'error');
                 } else {
                     loadCart(); // Reload cart
+                    updateCartBadge(); // Update badge
                 }
             })
             .catch(err => console.error(err));
