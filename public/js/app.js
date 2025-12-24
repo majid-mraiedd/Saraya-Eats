@@ -700,9 +700,17 @@ function addToCart(productId) {
 }
 
 function updateCartBadge() {
+    // Hide cart FAB on the cart page itself
+    const isCartPage = window.location.pathname.includes('cart.html');
+    const fab = document.getElementById('floating-cart');
+
+    if (isCartPage) {
+        if (fab) fab.style.display = 'none';
+        return;
+    }
+
     const token = localStorage.getItem('token');
     if (!token) {
-        const fab = document.getElementById('floating-cart');
         if (fab) fab.style.display = 'none';
         return;
     }
