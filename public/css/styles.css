@@ -2624,3 +2624,11 @@ body.dark-mode .confirm-btn.no {
         font-size: 1.1rem;
     }
 }
+/* Disable double-tap zoom on buttons and interactive elements */
+button, 
+.action-btn, 
+.quantity-btn, 
+.menu-go-btn,
+.floating-cart {
+    touch-action: manipulation;
+}
