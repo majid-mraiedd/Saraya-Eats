@@ -2,10 +2,10 @@
 const originalFetch = window.fetch;
 window.fetch = async (...args) => {
     const response = await originalFetch(...args);
-    if (response.status === 401 && !window.location.pathname.includes('login.html')) {
+    if (response.status === 401 && !window.location.pathname.includes('login.html') && !window.location.pathname.includes('register.html')) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = 'login.html';
+        window.location.href = 'register.html'; // Prioritize registration for new/expired sessions
     }
     return response;
 };
@@ -204,14 +204,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 const adminLi = document.createElement('li');
                 const currentLang = localStorage.getItem('language') || 'en';
                 adminLi.innerHTML = `<a href="admin.html">${currentLang === 'en' ? 'Admin' : 'المسؤول'}</a>`;
-                const menuLink = document.querySelector('nav a[href="menu.html"]');
-                if (menuLink && menuLink.parentElement) {
-                    menuLink.parentElement.after(adminLi);
-                } else {
+                const productsLink = document.querySelector('nav a[href="profile.html"]');
+                if (productsLink && productsLink.parentElement) {
+                    productsLink.parentElement.before(adminLi);
+                } else if (navUl) {
                     navUl.appendChild(adminLi);
                 }
             }
         }
+    } else {
+        // Smart redirection for new users
+        const loginLink = document.querySelector('nav a[href="login.html"]');
+        if (loginLink) {
+            const currentLang = localStorage.getItem('language') || 'en';
+            loginLink.textContent = currentLang === 'en' ? 'Register' : 'تسجيل جديد';
+            loginLink.href = 'register.html';
+        }
+
+        // Check for first-time visit on a new device
+        const hasVisited = localStorage.getItem('has_visited');
+        const token = localStorage.getItem('token');
+        const currentPath = window.location.pathname;
+
+        if (!token && !hasVisited && !currentPath.includes('register.html') && !currentPath.includes('login.html')) {
+            localStorage.setItem('has_visited', 'true');
+            window.location.href = 'register.html';
+            return;
+        }
+        if (!hasVisited) localStorage.setItem('has_visited', 'true');
     }
 
     // Page Specific Logic
