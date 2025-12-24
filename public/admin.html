@@ -167,9 +167,9 @@
                             <span class="item-meta">Role: ${u.role} • Joined: ${new Date(u.created_at).toLocaleDateString()}</span>
                         </div>
                         <div class="item-actions">
-                            ${u.role !== 'admin' ? `
+                            ${(u.role !== 'admin' && u.username !== '2340110') ? `
                                 <button onclick="deleteUser(${u.id})" class="action-btn-standard delete">Delete</button>
-                            ` : '<span class="item-meta">(Cannot Delete Admin)</span>'}
+                            ` : '<span class="item-meta">(Protected Account)</span>'}
                         </div>
                     </div>
                 `).join('');

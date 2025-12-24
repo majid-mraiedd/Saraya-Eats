@@ -2536,7 +2536,7 @@ body.dark-mode .confirm-btn.no {
 }
 
 .menu-go-btn:hover {
-    transform: scale(1.1) rotate(5deg);
+    transform: scale(1.08);
     background-color: #b71c1c;
     box-shadow: 0 15px 45px rgba(211, 47, 47, 0.7);
     border-color: rgba(255, 255, 255, 0.4);
@@ -2640,6 +2640,7 @@ button,
 .floating-cart {
     touch-action: manipulation;
 }
+
 .btn-success {
     background-color: #4caf50 !important;
     border-color: #43a047 !important;
@@ -2647,7 +2648,7 @@ button,
 }
 
 /* Ensure overlays cover everything regardless of page length */
-.receipt-modal, 
+.receipt-modal,
 .confirm-overlay {
     position: fixed !important;
     inset: 0 !important;
@@ -2661,7 +2662,8 @@ button,
 /* Stabilize the floating cart button */
 .floating-cart {
     z-index: 9999 !important;
-    transform: translate3d(0, 0, 0); /* Force hardware acceleration */
+    transform: translate3d(0, 0, 0);
+    /* Force hardware acceleration */
 }
 
 /* --- Admin Dashboard Enhancements --- */
@@ -2778,7 +2780,7 @@ body.dark-mode .action-btn-standard.delete:hover {
     border-radius: 12px;
     border: 1px solid #eee;
     padding: 1rem 1.5rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 body.dark-mode .admin-list-item {

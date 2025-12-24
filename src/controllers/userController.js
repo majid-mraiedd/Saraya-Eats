@@ -65,9 +65,21 @@ const deleteUser = (req, res) => {
         return res.status(403).json({ error: 'Unauthorized. Admin access required.' });
     }
     const { id } = req.params;
-    userService.deleteUser(id, (err, changes) => {
+
+    // Fetch user first to check username protection
+    userService.getUserById(id, (err, user) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json({ message: 'User deleted successfully' });
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        // Hard protection for the main admin account
+        if (user.username === '2340110') {
+            return res.status(403).json({ error: 'Root administrator account cannot be deleted.' });
+        }
+
+        userService.deleteUser(id, (err, changes) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: 'User deleted successfully' });
+        });
     });
 };
 
