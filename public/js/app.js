@@ -159,6 +159,14 @@ function showConfirm(title, message, callback) {
     };
 }
 
+// --- General Logic ---
+function scrollToMenu() {
+    const target = document.getElementById('menu-main');
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize settings (theme and language)
     initializeSettings();

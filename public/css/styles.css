@@ -2474,3 +2474,138 @@ body.dark-mode .confirm-btn.no {
     background: #2a2a2a;
     color: #eee;
 }
+/* Menu Landing Section */
+#menu-landing {
+    height: 90vh;
+    width: 100%;
+    position: relative;
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.6)), url('../images/menu-hero.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    overflow: hidden;
+}
+
+.landing-content {
+    z-index: 2;
+    padding: 2rem;
+    max-width: 800px;
+    animation: fadeInUp 1.2s ease-out;
+}
+
+.landing-title {
+    font-size: 4rem;
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+
+.landing-subtitle {
+    font-size: 1.4rem;
+    opacity: 0.9;
+    margin-bottom: 3rem;
+    letter-spacing: 1px;
+}
+
+/* The Big Round Red Button */
+.menu-go-btn {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background-color: #d32f2f;
+    border: 8px solid rgba(255,255,255,0.2);
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(211, 47, 47, 0.5);
+    position: relative;
+    margin: 0 auto;
+}
+
+.menu-go-btn:hover {
+    transform: scale(1.1) rotate(5deg);
+    background-color: #b71c1c;
+    box-shadow: 0 15px 45px rgba(211, 47, 47, 0.7);
+    border-color: rgba(255,255,255,0.4);
+}
+
+.menu-go-btn span {
+    display: block;
+    line-height: 1.2;
+}
+
+/* Scroll Indicator */
+.scroll-indicator {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.3s;
+}
+
+.scroll-indicator:hover {
+    opacity: 1;
+}
+
+.scroll-indicator .mouse {
+    width: 25px;
+    height: 45px;
+    border: 2px solid white;
+    border-radius: 20px;
+    margin: 0 auto 10px;
+    position: relative;
+}
+
+.scroll-indicator .mouse::before {
+    content: '';
+    width: 4px;
+    height: 8px;
+    background: white;
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    animation: scrollMouse 2s infinite;
+}
+
+@keyframes scrollMouse {
+    0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive Menu Hero */
+@media (max-width: 768px) {
+    .landing-title {
+        font-size: 2.5rem;
+    }
+    
+    .landing-subtitle {
+        font-size: 1.1rem;
+    }
+
+    .menu-go-btn {
+        width: 140px;
+        height: 140px;
+        font-size: 1rem;
+    }
+}

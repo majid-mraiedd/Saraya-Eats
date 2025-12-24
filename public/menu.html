@@ -28,7 +28,21 @@
         </nav>
     </header>
 
-    <main class="menu-layout">
+    <section id="menu-landing">
+        <div class="landing-content">
+            <h2 class="landing-title">Freshly Prepared, <br> Just for You</h2>
+            <p class="landing-subtitle">Discover the best flavors at Saraya Hamra University</p>
+            <button class="menu-go-btn" onclick="scrollToMenu()">
+                <span>Go to Menu</span>
+            </button>
+        </div>
+        <div class="scroll-indicator" onclick="scrollToMenu()">
+            <div class="mouse"></div>
+            <p>Scroll to explore</p>
+        </div>
+    </section>
+
+    <main class="menu-layout" id="menu-main">
         <aside class="menu-sidebar">
             <div class="search-box">
                 <input type="text" id="menu-search" placeholder="Search menu..." onkeyup="filterMenu()">
