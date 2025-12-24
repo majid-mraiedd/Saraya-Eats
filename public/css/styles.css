@@ -3071,6 +3071,18 @@ body.dark-mode .qty-control {
     }
 }
 
+.scroll-top-btn.no-cart {
+    bottom: 37.5px;
+    /* Centered in the 65px cart Y-area (30 + (65-50)/2) */
+}
+
+@media (max-width: 768px) {
+    .scroll-top-btn.no-cart {
+        bottom: 30px;
+        /* Centered in the 60px mobile cart area (25 + (60-50)/2) */
+    }
+}
+
 .scroll-top-btn.show {
     opacity: 1;
     visibility: visible;
