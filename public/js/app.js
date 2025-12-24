@@ -640,7 +640,7 @@ function renderProducts(products) {
                         <input type="number" id="qty-${product.id}" value="1" min="1" max="99" readonly>
                         <button onclick="changeQty(${product.id}, 1)">+</button>
                     </div>
-                    <button class="add-btn" onclick="addToCart(${product.id})">Add</button>
+                    <button class="add-btn" onclick="addToCart(${product.id}, this)">Add</button>
                 </div>
             </div>
         `;
@@ -659,7 +659,7 @@ function changeQty(productId, delta) {
 }
 
 // --- Cart Logic ---
-function addToCart(productId) {
+function addToCart(productId, btnElement = null) {
     const token = localStorage.getItem('token');
     if (!token) {
         showToast('Please login to add items to cart.', 'info');
@@ -686,16 +686,16 @@ function addToCart(productId) {
                 // showToast('Item added to cart!', 'success'); // REMOVED as requested
                 updateCartBadge(); // Update badge count
 
-                // Visual feedback on the button instead of toast
-                const btn = event?.target.closest('.add-btn');
-                if (btn) {
+                // Visual feedback on the button
+                const btn = btnElement;
+                if (btn && !btn.classList.contains('btn-success')) {
                     const originalText = btn.textContent;
+                    btn.classList.add('btn-success');
                     btn.textContent = '✓';
-                    btn.style.backgroundColor = '#4caf50';
                     setTimeout(() => {
+                        btn.classList.remove('btn-success');
                         btn.textContent = originalText;
-                        btn.style.backgroundColor = '';
-                    }, 1000);
+                    }, 800); // 800ms for quick but clear feedback
                 }
             }
         })
