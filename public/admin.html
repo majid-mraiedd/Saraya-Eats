@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Admin Dashboard - Saraya Eats</title>
     <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -32,7 +33,8 @@
             <aside class="sidebar">
                 <h3>Admin Tools</h3>
                 <ul>
-                    <li><button class="active" onclick="showSection('products')">Product Management</button></li>
+                    <li><button class="active" onclick="showSection('analytics')">Performance Analytics</button></li>
+                    <li><button onclick="showSection('products')">Add Product</button></li>
                     <li><button onclick="showSection('manage-products')">Manage Products</button></li>
                     <li><button onclick="showSection('categories')">Manage Categories</button></li>
                     <li><button onclick="showSection('orders')">Incoming Orders</button></li>
@@ -41,8 +43,43 @@
             </aside>
 
             <section class="content-area">
+                <!-- Analytics Section -->
+                <div id="analytics-section">
+                    <h2 class="section-title">Business Analytics</h2>
+
+                    <div class="analytics-grid">
+                        <div class="stat-card">
+                            <h4>Total Revenue</h4>
+                            <div class="value" id="stat-revenue">0.00 LYD</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Total Orders</h4>
+                            <div class="value" id="stat-orders">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Total Users</h4>
+                            <div class="value" id="stat-users">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Total Items</h4>
+                            <div class="value" id="stat-products">0</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-container">
+                        <div class="chart-box">
+                            <h3>Revenue (Last 7 Days)</h3>
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                        <div class="chart-box">
+                            <h3>Top 5 Products</h3>
+                            <canvas id="productsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Product Management Section -->
-                <div id="products-section">
+                <div id="products-section" class="hidden">
                     <h2 class="section-title">Add New Product</h2>
                     <form id="add-product-form">
                         <div class="form-group">
@@ -121,6 +158,7 @@
         const token = localStorage.getItem('token');
 
         function showSection(sectionId) {
+            document.getElementById('analytics-section').classList.add('hidden');
             document.getElementById('products-section').classList.add('hidden');
             document.getElementById('manage-products-section').classList.add('hidden');
             document.getElementById('categories-section').classList.add('hidden');
@@ -135,6 +173,7 @@
                 event.target.classList.add('active');
             }
 
+            if (sectionId === 'analytics') loadAnalytics();
             if (sectionId === 'manage-products') loadAdminProducts();
             if (sectionId === 'orders') loadAdminOrders();
             if (sectionId === 'categories') loadAdminCategories();
@@ -143,10 +182,67 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics(); // Load analytics by default
             loadCategoriesForDropdown();
             // Initial active button handle
             document.querySelector('.sidebar button').classList.add('active');
         });
+
+        // --- ANALYTICS ---
+        let revenueChart = null;
+        let productsChart = null;
+
+        async function loadAnalytics() {
+            try {
+                const res = await fetch('/api/analytics', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                const { stats, trend, topProducts } = data;
+
+                // Update Stat Cards
+                document.getElementById('stat-revenue').textContent = `${(stats.total_revenue || 0).toFixed(2)} LYD`;
+                document.getElementById('stat-orders').textContent = stats.total_orders;
+                document.getElementById('stat-users').textContent = stats.total_users;
+                document.getElementById('stat-products').textContent = stats.total_products;
+
+                // Update Revenue Chart
+                const revCtx = document.getElementById('revenueChart').getContext('2d');
+                if (revenueChart) revenueChart.destroy();
+                revenueChart = new Chart(revCtx, {
+                    type: 'line',
+                    data: {
+                        labels: trend.map(t => t.date),
+                        datasets: [{
+                            label: 'Daily Revenue (LYD)',
+                            data: trend.map(t => t.revenue),
+                            borderColor: '#b71c1c',
+                            backgroundColor: 'rgba(183, 28, 28, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: false } } }
+                });
+
+                // Update Products Chart
+                const prodCtx = document.getElementById('productsChart').getContext('2d');
+                if (productsChart) productsChart.destroy();
+                productsChart = new Chart(prodCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: topProducts.map(p => p.name),
+                        datasets: [{
+                            label: 'Units Sold',
+                            data: topProducts.map(p => p.sales_count),
+                            backgroundColor: '#1976d2'
+                        }]
+                    },
+                    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } } }
+                });
+
+            } catch (err) { console.error('Error loading analytics:', err); }
+        }
 
         // --- USERS ---
         async function loadAdminUsers() {
