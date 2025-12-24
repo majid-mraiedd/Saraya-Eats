@@ -1,3 +1,15 @@
+// Global fetch interceptor to handle token invalidation (e.g. server restart/DB reset)
+const originalFetch = window.fetch;
+window.fetch = async (...args) => {
+    const response = await originalFetch(...args);
+    if (response.status === 401 && !window.location.pathname.includes('login.html')) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = 'login.html';
+    }
+    return response;
+};
+
 // Translation Dictionary
 const translations = {
     en: {
