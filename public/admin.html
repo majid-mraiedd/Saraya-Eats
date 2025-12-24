@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Admin Dashboard - Saraya Eats</title>
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Internal styles moved to styles.css -->
 </head>
 
 <body>
@@ -18,7 +17,7 @@
         </button>
         <div class="logo-container" onclick="window.location.href='index.html'">
             <img src="images/logo.png" alt="Saraya Hamra University Logo" class="logo">
-            <h1>Saraya Eats Admin</h1>
+            <h1 class="admin-title">Saraya Eats Admin</h1>
         </div>
         <nav>
             <ul>
@@ -37,7 +36,7 @@
                     <li><button onclick="showSection('manage-products')">Manage Products</button></li>
                     <li><button onclick="showSection('categories')">Manage Categories</button></li>
                     <li><button onclick="showSection('orders')">Incoming Orders</button></li>
-                    <li><button onclick="showSection('users')">User Management</button></li>
+                    <li><button onclick="showSection('users')">Manage Users</button></li>
                 </ul>
             </aside>
 
@@ -46,7 +45,6 @@
                 <div id="products-section">
                     <h2 class="section-title">Add New Product</h2>
                     <form id="add-product-form">
-                        <!-- ... (same form fields) ... -->
                         <div class="form-group">
                             <label for="name">Product Name</label>
                             <input type="text" id="name" required>
@@ -63,14 +61,13 @@
                             <label for="category">Category</label>
                             <select id="category">
                                 <option value="" disabled selected>Select Category</option>
-                                <!-- Populated dynamically -->
                             </select>
                         </div>
                         <div class="form-group">
                             <label for="image">Product Image</label>
                             <input type="file" id="image" accept="image/*" required>
                         </div>
-                        <button type="submit" class="submit-btn">Add Product</button>
+                        <button type="submit" class="submit-btn" style="width: 100%;">Add Product</button>
                     </form>
                 </div>
 
@@ -103,17 +100,17 @@
                     </div>
                 </div>
 
-                <!-- ... users section ... -->
+                <!-- User Management Section -->
                 <div id="users-section" class="hidden">
                     <h2 class="section-title">User Management</h2>
-                    <p>Manage registered users and roles.</p>
-                    <p><em>(User management functionality coming soon...)</em></p>
+                    <div id="users-list">
+                        <p>Loading users...</p>
+                    </div>
                 </div>
             </section>
         </div>
     </main>
 
-    <!-- ... footer ... -->
     <footer>
         <p>&copy; 2024 Saraya Eats. All rights reserved.</p>
     </footer>
@@ -121,70 +118,59 @@
     <script src="/socket.io/socket.io.js"></script>
     <script src="js/app.js"></script>
     <script>
+        const token = localStorage.getItem('token');
+
         function showSection(sectionId) {
-            // Hide all sections
             document.getElementById('products-section').classList.add('hidden');
             document.getElementById('manage-products-section').classList.add('hidden');
             document.getElementById('categories-section').classList.add('hidden');
             document.getElementById('orders-section').classList.add('hidden');
             document.getElementById('users-section').classList.add('hidden');
 
-            // Show selected section
             const target = document.getElementById(sectionId + '-section');
             if (target) target.classList.remove('hidden');
 
-            // Update active button state
             document.querySelectorAll('.sidebar button').forEach(btn => btn.classList.remove('active'));
-            if (event && event.target) event.target.classList.add('active');
+            if (event && event.target && event.target.tagName === 'BUTTON') {
+                event.target.classList.add('active');
+            }
 
-            // Load data if needed
             if (sectionId === 'manage-products') loadAdminProducts();
             if (sectionId === 'orders') loadAdminOrders();
             if (sectionId === 'categories') loadAdminCategories();
-            if (sectionId === 'products') loadCategoriesForDropdown(); // Reload dropdown when adding product
+            if (sectionId === 'users') loadAdminUsers();
+            if (sectionId === 'products') loadCategoriesForDropdown();
         }
 
-        const token = localStorage.getItem('token');
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategoriesForDropdown();
+            // Initial active button handle
+            document.querySelector('.sidebar button').classList.add('active');
+        });
 
-        // Initialize: Load categories for dropdown on page load
-        document.addEventListener('DOMContentLoaded', loadCategoriesForDropdown);
-
-        // --- LOGIC FOR CATEGORIES ---
-        async function loadCategoriesForDropdown() {
+        // --- USERS ---
+        async function loadAdminUsers() {
+            const list = document.getElementById('users-list');
             try {
-                const res = await fetch('/api/categories');
-                const categories = await res.json();
-                const select = document.getElementById('category');
-
-                // Keep the default option
-                select.innerHTML = '<option value="" disabled selected>Select Category</option>';
-
-                categories.forEach(cat => {
-                    const option = document.createElement('option');
-                    option.value = cat.name; // We store Name as the value for simplicity with existing schema
-                    option.textContent = cat.name;
-                    select.appendChild(option);
+                const res = await fetch('/api/users/admin/all', {
+                    headers: { 'Authorization': `Bearer ${token}` }
                 });
-            } catch (err) {
-                console.error("Error loading categories:", err);
-            }
-        }
-
-        async function loadAdminCategories() {
-            const list = document.getElementById('categories-list');
-            try {
-                const res = await fetch('/api/categories');
-                const categories = await res.json();
-
-                if (categories.length === 0) {
-                    list.innerHTML = '<p>No categories found.</p>';
+                const users = await res.json();
+                if (users.length === 0) {
+                    list.innerHTML = '<p>No users found.</p>';
                     return;
                 }
-
-                list.innerHTML = categories.map(c => `
+                list.innerHTML = users.map(u => `
                     <div class="admin-list-item">
-                        <span><strong>${c.name}</strong></span>
-                        <button onclick="deleteCategory(${c.id})" class="action-btn reject" style="margin:0;">Delete</button>
+                        <div class="item-info">
+                            <strong>${u.username}</strong>
+                            <span class="item-meta">Role: ${u.role} • Joined: ${new Date(u.created_at).toLocaleDateString()}</span>
+                        </div>
+                        <div class="item-actions">
+                            ${u.role !== 'admin' ? `
+                                <button onclick="deleteUser(${u.id})" class="action-btn-standard delete">Delete</button>
+                            ` : '<span class="item-meta">(Cannot Delete Admin)</span>'}
+                        </div>
                     </div>
                 `).join('');
             } catch (err) {
@@ -192,127 +178,121 @@
             }
         }
 
+        async function deleteUser(id) {
+            showConfirm('Delete User', 'Are you sure you want to permanently delete this user account?', async () => {
+                const res = await fetch(`/api/users/admin/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    loadAdminUsers();
+                    showToast('User deleted', 'success');
+                } else {
+                    showToast("Failed to delete user", 'error');
+                }
+            });
+        }
+
+        // --- CATEGORIES ---
+        async function loadCategoriesForDropdown() {
+            try {
+                const res = await fetch('/api/categories');
+                const categories = await res.json();
+                const select = document.getElementById('category');
+                select.innerHTML = '<option value="" disabled selected>Select Category</option>';
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.name;
+                    option.textContent = cat.name;
+                    select.appendChild(option);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadAdminCategories() {
+            const list = document.getElementById('categories-list');
+            try {
+                const res = await fetch('/api/categories');
+                const categories = await res.json();
+                list.innerHTML = categories.map(c => `
+                    <div class="admin-list-item">
+                        <div class="item-info"><strong>${c.name}</strong></div>
+                        <div class="item-actions">
+                            <button onclick="deleteCategory(${c.id})" class="action-btn-standard delete">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
         async function addCategory() {
             const input = document.getElementById('new-category-name');
             const name = input.value.trim();
             if (!name) return;
-
-            try {
-                const res = await fetch('/api/categories', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ name })
-                });
-
-                if (res.ok) {
-                    showToast('Category added', 'success');
-                    input.value = '';
-                    loadAdminCategories();
-                } else {
-                    const data = await res.json();
-                    showToast(data.error, 'error');
-                }
-            } catch (err) {
-                console.error(err);
+            const res = await fetch('/api/categories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ name })
+            });
+            if (res.ok) {
+                showToast('Category added', 'success');
+                input.value = '';
+                loadAdminCategories();
             }
         }
 
         async function deleteCategory(id) {
-            showConfirm('Delete Category', 'Are you sure you want to permanently delete this category?', async () => {
-                try {
-                    const res = await fetch(`/api/categories/${id}`, {
-                        method: 'DELETE',
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-
-                    if (res.ok) {
-                        loadAdminCategories();
-                        showToast('Category deleted', 'success');
-                    } else {
-                        showToast("Failed to delete", 'error');
-                    }
-                } catch (err) { console.error(err); }
+            showConfirm('Delete Category', 'Delete this category?', async () => {
+                const res = await fetch(`/api/categories/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    loadAdminCategories();
+                    showToast('Category deleted', 'success');
+                }
             });
         }
 
-        // --- REST OF THE LOGIC --- 
-        // (Keeping existing product loading, adding, deleting, order management logic)
-
-        // --- LOGIC FOR PRODUCTS ---
+        // --- PRODUCTS ---
         async function loadAdminProducts() {
-            // ... (keep existing implementation) ...
             const list = document.getElementById('products-list');
             try {
-                // Fetch ALL products (including unavailable ones) using the new admin route
                 const res = await fetch('/api/products/admin/all', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-
-                if (!res.ok) throw new Error("Failed to fetch products");
-
                 const products = await res.json();
-
                 list.innerHTML = products.map(p => {
                     const isAvailable = p.is_available === 1;
-                    const availabilityBtnText = isAvailable ? 'Make Unavailable' : 'Make Available';
-                    const availabilityBtnColor = isAvailable ? '#ff9800' : '#4caf50'; // Orange for unavailable, Green for available
-                    const opacity = isAvailable ? '1' : '0.6';
-
                     return `
-                    <div class="admin-list-item" style="opacity: ${opacity};">
-                        <span>
-                            <strong>${p.name}</strong> (${p.price.toFixed(2)} LYD)
-                            ${!isAvailable ? '<span style="color:#ff5252; font-size:0.8rem; margin-left:5px;">(Out of Stock)</span>' : ''}
-                        </span>
-                        <div style="display: flex; gap: 8px;">
-                            <button onclick="toggleAvailability(${p.id}, ${isAvailable})" class="action-btn ${isAvailable ? 'ready' : 'accept'}" style="margin:0; min-width: 140px;">
-                                ${availabilityBtnText}
+                    <div class="admin-list-item" style="opacity: ${isAvailable ? '1' : '0.6'};">
+                        <div class="item-info">
+                            <strong>${p.name}</strong>
+                            <span class="item-meta">${p.price.toFixed(2)} LYD</span>
+                        </div>
+                        <div class="item-actions">
+                            <button onclick="toggleAvailability(${p.id}, ${isAvailable})" 
+                                class="action-btn-small ${isAvailable ? 'btn-status-on' : 'btn-status-off'}">
+                                ${isAvailable ? 'In Stock' : 'Out of Stock'}
                             </button>
-                            <button onclick="deleteProduct(${p.id})" class="action-btn reject" style="margin:0;">
-                                Delete
-                            </button>
+                            <button onclick="deleteProduct(${p.id})" class="action-btn-standard delete">Delete</button>
                         </div>
                     </div>
                 `}).join('');
-            } catch (err) {
-                console.error(err);
-                list.innerHTML = `<p style="color:red;">Error loading products: ${err.message}</p>`;
-            }
+            } catch (err) { console.error(err); }
         }
 
-        // ... (keep toggleAvailability, deleteProduct) ...
-
-        async function toggleAvailability(id, currentStatus) {
-            // currentStatus is boolean (true if available). We want to flip it.
-            // If it's 1 (true), we send 0 (false).
-            const newStatus = !currentStatus ? 1 : 0;
-
-            try {
-                const res = await fetch(`/api/products/admin/${id}/availability`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({ is_available: newStatus })
-                });
-
-                if (res.ok) {
-                    loadAdminProducts();
-                } else {
-                    showToast("Failed to update availability", 'error');
-                }
-            } catch (err) {
-                console.error(err);
-                showToast("Network error", 'error');
-            }
+        async function toggleAvailability(id, current) {
+            await fetch(`/api/products/admin/${id}/availability`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ is_available: !current ? 1 : 0 })
+            });
+            loadAdminProducts();
         }
 
         async function deleteProduct(id) {
-            showConfirm('Delete Product', 'Are you sure you want to remove this product from the menu?', async () => {
+            showConfirm('Delete Product', 'Remove this product?', async () => {
                 await fetch(`/api/products/admin/${id}`, {
                     method: 'DELETE',
                     headers: { 'Authorization': `Bearer ${token}` }
@@ -322,134 +302,72 @@
             });
         }
 
-        // ... (rest of orders logic) ...
+        // --- ORDERS ---
         async function loadAdminOrders() {
-            // ... (keep existing) ...
             const list = document.getElementById('orders-list');
-            list.innerHTML = '<p>Loading...</p>';
-
             try {
                 const res = await fetch('/api/orders/admin', {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-
-                if (!res.ok) throw new Error("Failed to fetch orders");
-
                 const orders = await res.json();
-
                 if (!orders || orders.length === 0) {
-                    list.innerHTML = '<p>No incoming orders found.</p>';
+                    list.innerHTML = '<p>No orders found.</p>';
                     return;
                 }
-
                 list.innerHTML = orders.map(o => {
-                    // Safely handle potentially missing items array or convert to array
-                    const itemsList = (o.items && o.items.length)
-                        ? o.items.map(i => `<li>${i.quantity} x <strong>${i.product_name || 'Unknown Item'}</strong></li>`).join('')
-                        : '<li>No items details available</li>';
-
-                    const totalDisplay = o.total_amount ? parseFloat(o.total_amount).toFixed(2) : '0.00';
-                    const dateDisplay = new Date(o.created_at).toLocaleString();
-
+                    let items = o.items ? o.items.map(i => `<li>${i.quantity} x ${i.product_name}</li>`).join('') : '';
                     let buttons = '';
                     if (o.status === 'pending') {
-                        buttons = `
-                        <button onclick="updateOrderStatus(${o.id}, 'accepted')" class="action-btn accept">Accept</button>
-                        <button onclick="updateOrderStatus(${o.id}, 'rejected')" class="action-btn reject">Reject</button>
-                    `;
+                        buttons = `<button onclick="updateOrderStatus(${o.id}, 'accepted')" class="action-btn-small btn-status-on">Accept</button>
+                                   <button onclick="updateOrderStatus(${o.id}, 'rejected')" class="action-btn-small btn-status-off">Reject</button>`;
                     } else if (o.status === 'accepted') {
-                        buttons = `
-                        <button onclick="updateOrderStatus(${o.id}, 'ready')" class="action-btn ready">Mark Ready</button>
-                    `;
+                        buttons = `<button onclick="updateOrderStatus(${o.id}, 'ready')" class="action-btn-standard" style="background:#fff3e0; color:#e65100;">Mark Ready</button>`;
                     } else if (o.status === 'ready') {
-                        buttons = `
-                        <button onclick="updateOrderStatus(${o.id}, 'completed')" class="action-btn complete">Complete</button>
-                    `;
-                    } else {
-                        buttons = `<span style="color:#999; font-size:0.9rem;">No actions</span>`;
+                        buttons = `<button onclick="updateOrderStatus(${o.id}, 'completed')" class="action-btn-standard" style="background:#e8f5e9; color:#2e7d32; width:100%;">Complete</button>`;
                     }
-
                     return `
-                <div class="order-card">
-                    <div class="order-header">
-                        <div>
-                            <strong>Order #${o.id}</strong> <br>
-                            <small style="color:#777;">${dateDisplay} • by ${o.username || 'Unknown User'}</small>
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div><strong>#${o.id}</strong> by ${o.username}</div>
+                            <div>${parseFloat(o.total_amount).toFixed(2)} LYD</div>
                         </div>
-                        <div style="font-size: 1.1rem; font-weight: bold;">${totalDisplay} LYD</div>
-                    </div>
-                    <div class="order-body">
-                        <ul style="margin:0; padding-left:20px;">
-                            ${itemsList}
-                        </ul>
-                    </div>
-                    <div class="order-footer">
-                        <span class="status-badge status-${o.status}">${o.status}</span>
-                        <div>
-                            ${buttons}
+                        <div class="order-body"><ul>${items}</ul></div>
+                        <div class="order-footer">
+                            <span class="status-badge status-${o.status}">${o.status}</span>
+                            <div class="item-actions">${buttons}</div>
                         </div>
                     </div>
-                </div>
                 `;
                 }).join('');
-            } catch (err) {
-                console.error(err);
-                list.innerHTML = `<p style="color:red;">Error loading orders: ${err.message}. Ensure you are logged in as admin.</p>`;
-            }
+            } catch (err) { console.error(err); }
         }
 
-        // ... (update order status) ...
-        async function updateOrderStatus(orderId, newStatus) {
-            showConfirm('Update Status', `Are you sure you want to mark Order #${orderId} as ${newStatus.toUpperCase()}?`, async () => {
-                try {
-                    const res = await fetch(`/api/orders/${orderId}/status`, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
-                        },
-                        body: JSON.stringify({ status: newStatus })
-                    });
-
-                    if (res.ok) {
-                        loadAdminOrders();
-                        showToast(`Order #${orderId} updated to ${newStatus}`, 'success');
-                    } else {
-                        const data = await res.json();
-                        showToast("Failed to update: " + data.error, 'error');
-                    }
-                } catch (error) {
-                    console.error(error);
-                    showToast("Network error occurred.", 'error');
-                }
+        async function updateOrderStatus(id, status) {
+            await fetch(`/api/orders/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ status })
             });
+            loadAdminOrders();
+            showToast(`Order #${id} updated`, 'success');
         }
 
-        // --- LOGIC FOR ADDING PRODUCT (With Image) ---
         document.getElementById('add-product-form').onsubmit = async (e) => {
             e.preventDefault();
-
-            const formData = new FormData();
+            const formData = new FormData(e.target);
             formData.append('name', document.getElementById('name').value);
             formData.append('description', document.getElementById('description').value);
             formData.append('price', document.getElementById('price').value);
             formData.append('category', document.getElementById('category').value);
-
-            const imageFile = document.getElementById('image').files[0];
-            if (imageFile) formData.append('image', imageFile);
-
             const res = await fetch('/api/products/admin', {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` },
                 body: formData
             });
-
             if (res.ok) {
-                showToast("Product Added Successfully!", 'success');
+                showToast("Product Added!", 'success');
                 e.target.reset();
                 showSection('manage-products');
-            } else {
-                showToast("Failed to add product. Check if you are logged in as Admin.", 'error');
             }
         };
     </script>

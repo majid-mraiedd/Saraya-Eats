@@ -47,10 +47,26 @@ const updateUser = (id, userData, callback) => {
     });
 };
 
+const getAllUsers = (callback) => {
+    const sql = `SELECT id, username, role, created_at FROM users ORDER BY created_at DESC`;
+    db.all(sql, [], (err, rows) => {
+        callback(err, rows);
+    });
+};
+
+const deleteUser = (id, callback) => {
+    const sql = `DELETE FROM users WHERE id = ?`;
+    db.run(sql, [id], function (err) {
+        callback(err, this.changes);
+    });
+};
+
 module.exports = {
     createUser,
     findUserByUsername,
     findUserByEmail,
     findUserById,
-    updateUser
+    updateUser,
+    getAllUsers,
+    deleteUser
 };

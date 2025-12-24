@@ -67,9 +67,19 @@ const updateUser = (id, userData, callback) => {
     }
 };
 
+const getAllUsers = (callback) => {
+    userModel.getAllUsers(callback);
+};
+
+const deleteUser = (id, callback) => {
+    userModel.deleteUser(id, callback);
+};
+
 module.exports = {
     registerUser,
     loginUser,
     getUserById,
-    updateUser
+    updateUser,
+    getAllUsers,
+    deleteUser
 };

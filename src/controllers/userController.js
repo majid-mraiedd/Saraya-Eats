@@ -50,9 +50,32 @@ const updateProfile = (req, res) => {
     });
 };
 
+const getAllUsers = (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Unauthorized. Admin access required.' });
+    }
+    userService.getAllUsers((err, users) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(users);
+    });
+};
+
+const deleteUser = (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Unauthorized. Admin access required.' });
+    }
+    const { id } = req.params;
+    userService.deleteUser(id, (err, changes) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ message: 'User deleted successfully' });
+    });
+};
+
 module.exports = {
     register,
     login,
     getProfile,
-    updateProfile
+    updateProfile,
+    getAllUsers,
+    deleteUser
 };
