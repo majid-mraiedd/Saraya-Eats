@@ -218,8 +218,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const path = window.location.pathname;
     if (path.includes('login.html') || path.includes('register.html')) {
         setupLogin();
-    } else if (path.includes('menu.html')) {
-        loadProducts();
     } else if (path.includes('profile.html')) {
         setupProfile();
     } else if (path.includes('cart.html')) {
