@@ -619,11 +619,28 @@ function renderProducts(products) {
             <p>${product.description || ''}</p>
             <div class="product-footer">
                 <span class="product-price">${product.price.toFixed(2)} LYD</span>
-                <button onclick="addToCart(${product.id})">Add to Cart</button>
+                <div class="product-actions">
+                    <div class="qty-selector">
+                        <button onclick="changeQty(${product.id}, -1)">-</button>
+                        <input type="number" id="qty-${product.id}" value="1" min="1" max="99" readonly>
+                        <button onclick="changeQty(${product.id}, 1)">+</button>
+                    </div>
+                    <button class="add-btn" onclick="addToCart(${product.id})">Add</button>
+                </div>
             </div>
         `;
         productList.appendChild(productCard);
     });
+}
+
+function changeQty(productId, delta) {
+    const input = document.getElementById(`qty-${productId}`);
+    if (input) {
+        let val = parseInt(input.value) + delta;
+        if (val < 1) val = 1;
+        if (val > 99) val = 99;
+        input.value = val;
+    }
 }
 
 // --- Cart Logic ---
@@ -635,7 +652,8 @@ function addToCart(productId) {
         return;
     }
 
-    const quantity = 1;
+    const quantityInput = document.getElementById(`qty-${productId}`);
+    const quantity = quantityInput ? parseInt(quantityInput.value) : 1;
 
     fetch('/api/cart/add', {
         method: 'POST',
@@ -650,8 +668,20 @@ function addToCart(productId) {
             if (data.error) {
                 showToast('Error: ' + data.error, 'error');
             } else {
-                showToast('Item added to cart!', 'success');
+                // showToast('Item added to cart!', 'success'); // REMOVED as requested
                 updateCartBadge(); // Update badge count
+
+                // Visual feedback on the button instead of toast
+                const btn = event?.target.closest('.add-btn');
+                if (btn) {
+                    const originalText = btn.textContent;
+                    btn.textContent = '✓';
+                    btn.style.backgroundColor = '#4caf50';
+                    setTimeout(() => {
+                        btn.textContent = originalText;
+                        btn.style.backgroundColor = '';
+                    }, 1000);
+                }
             }
         })
         .catch(err => console.error('Error adding to cart:', err));
