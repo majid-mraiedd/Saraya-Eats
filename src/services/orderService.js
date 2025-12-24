@@ -55,9 +55,14 @@ const updateOrderStatus = (orderId, status, callback) => {
     orderModel.updateStatus(orderId, status, callback);
 };
 
+const getOrderById = (orderId, callback) => {
+    orderModel.getOrderById(orderId, callback);
+};
+
 module.exports = {
     checkout,
     getOrders,
     updateOrderStatus,
-    getUserActiveOrder
+    getUserActiveOrder,
+    getOrderById
 };

@@ -74,7 +74,7 @@ const getAllOrdersWithItems = (callback) => {
                     ...order,
                     items: items || []
                 };
-                
+
                 ordersProcessed++;
                 if (ordersProcessed === orders.length) {
                     // Filter out any nulls just in case
@@ -104,6 +104,13 @@ const getUserActiveOrder = (userId, callback) => {
     });
 };
 
+const getOrderById = (orderId, callback) => {
+    const sql = `SELECT * FROM orders WHERE id = ?`;
+    db.get(sql, [orderId], (err, order) => {
+        callback(err, order);
+    });
+};
+
 module.exports = {
     createOrder,
     addOrderItem,
@@ -112,5 +119,6 @@ module.exports = {
     updateStatus,
     getOrderItems,
     getAllOrdersWithItems,
-    getUserActiveOrder
+    getUserActiveOrder,
+    getOrderById
 };

@@ -4,6 +4,12 @@ const checkout = (req, res) => {
     const userId = req.user.id;
     orderService.checkout(userId, (err, order) => {
         if (err) return res.status(500).json({ error: err.message });
+
+        // Notify admins of new order
+        if (req.io) {
+            req.io.to('admins').emit('new_order', order);
+        }
+
         res.status(201).json({ message: 'Order placed successfully', order });
     });
 };
@@ -28,6 +34,17 @@ const updateStatus = (req, res) => {
 
     orderService.updateOrderStatus(orderId, status, (err) => {
         if (err) return res.status(500).json({ error: err.message });
+
+        // Get order details to notify the user
+        orderService.getOrderById(orderId, (err, order) => {
+            if (!err && order && req.io) {
+                req.io.to(`user_${order.user_id}`).emit('order_updated', {
+                    orderId: order.id,
+                    status: status
+                });
+            }
+        });
+
         res.json({ message: 'Order status updated' });
     });
 };

@@ -215,7 +215,55 @@ document.addEventListener('DOMContentLoaded', () => {
             loadProducts();
         }
     }
+
+    // Initialize Socket.io
+    setupSocket();
 });
+
+// Real-time updates with Socket.io
+let socket;
+function setupSocket() {
+    const userStr = localStorage.getItem('user');
+    if (!userStr || typeof io === 'undefined') return;
+    const user = JSON.parse(userStr);
+
+    socket = io();
+
+    socket.on('connect', () => {
+        console.log('Connected to socket server');
+        socket.emit('join', user.id);
+        if (user.role === 'admin') {
+            socket.emit('admin_join');
+        }
+    });
+
+    socket.on('order_updated', (data) => {
+        console.log('Order updated:', data);
+        // Refresh active order display
+        loadUserCurrentOrder();
+
+        // Show notification
+        const statusLabels = {
+            'accepted': 'is being prepared',
+            'ready': 'is ready for pickup!',
+            'completed': 'has been completed',
+            'rejected': 'has been rejected'
+        };
+        const message = statusLabels[data.status] || `status is now ${data.status}`;
+        showToast(`Your order #${data.orderId} ${message}`, 'info');
+    });
+
+    socket.on('new_order', (order) => {
+        console.log('New order received:', order);
+        if (user.role === 'admin') {
+            showToast(`New order #${order.id} received!`, 'success');
+            // Check if loadAdminOrders exists (it could be in app.js or admin.html)
+            if (typeof loadAdminOrders === 'function') {
+                loadAdminOrders();
+            }
+        }
+    });
+}
 
 // Global variable to store current order
 let currentOrder = null;
