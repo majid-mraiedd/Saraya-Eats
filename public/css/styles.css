@@ -324,6 +324,16 @@ footer {
         color: #333;
         font-weight: 600;
     }
+
+    body.dark-mode nav {
+        background: #121212;
+        border-top-color: #333;
+    }
+
+    body.dark-mode nav a {
+        background: #1e1e1e;
+        color: #eee;
+    }
 }
 
 /* Base header title style for Desktop */
@@ -336,20 +346,6 @@ header h1 {
     text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-body.dark-mode nav {
-    background: #121212;
-    border-top-color: #333;
-}
-
-body.dark-mode nav a {
-    background: #1e1e1e;
-    color: #eee;
-}
-
-body.dark-mode nav a {
-    background: #222;
-    color: #eee;
-}
 
 #hero {
     padding: 2.5rem 1rem;
