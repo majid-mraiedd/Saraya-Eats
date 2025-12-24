@@ -18,7 +18,7 @@
         </button>
         <div class="logo-container" onclick="window.location.href='index.html'">
             <img src="images/logo.png" alt="Saraya Hamra University Logo" class="logo">
-            <h1>Saraya Eats</h1>
+            <h1 class="site-title">Saraya Eats</h1>
         </div>
         <nav>
             <ul>
@@ -34,29 +34,22 @@
         </section>
 
         <div class="cart-container">
-            <table class="cart-table">
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Price</th>
-                        <th>Quantity</th>
-                        <th>Total</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="cart-items">
-                    <!-- Cart items will be loaded here -->
-                    <tr>
-                        <td colspan="5" style="text-align: center;">Your cart is empty.</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div class="cart-total">
-                Total: <span id="cart-total-amount">0.00</span> LYD
+            <div id="cart-items" class="cart-items-list">
+                <!-- Cart item cards will be loaded here -->
+                <p style="text-align: center; color: #666; padding: 2rem;">Your cart is empty.</p>
             </div>
 
-            <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">0.00 LYD</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span id="cart-total-amount">0.00 LYD</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+            </div>
         </div>
     </main>
 

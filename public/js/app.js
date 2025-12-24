@@ -779,42 +779,42 @@ function loadCart() {
             cartItemsContainer.innerHTML = '';
 
             if (!cart || !cart.items || cart.items.length === 0) {
-                cartItemsContainer.innerHTML = '<tr><td colspan="5" style="text-align: center;">Your cart is empty.</td></tr>';
-                cartTotalElement.textContent = '0.00';
+                cartItemsContainer.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">Your cart is empty.</p>';
+                if (document.getElementById('cart-subtotal')) document.getElementById('cart-subtotal').textContent = '0.00 LYD';
+                cartTotalElement.textContent = '0.00 LYD';
                 return;
             }
 
             cart.items.forEach(item => {
-                const row = document.createElement('tr');
+                const card = document.createElement('div');
+                card.className = 'cart-item-card';
                 const imagePath = item.image_url ? `/${item.image_url}` : 'images/logo.png';
 
-                row.innerHTML = `
-                    <td data-label="Product">
-                        <div style="display: flex; align-items: center; gap: 15px;">
-                            <img src="${imagePath}" alt="${item.name}" 
-                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-                            <span style="font-weight: 600;">${item.name}</span>
+                card.innerHTML = `
+                    <div class="cart-item-image">
+                        <img src="${imagePath}" alt="${item.name}">
+                    </div>
+                    <div class="cart-item-details">
+                        <div class="cart-item-header">
+                            <h3>${item.name}</h3>
+                            <button onclick="removeFromCart(${item.id})" class="item-remove-btn">&times;</button>
                         </div>
-                    </td>
-                    <td data-label="Price">${item.price.toFixed(2)} LYD</td>
-                    <td data-label="Quantity">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <button onclick="updateCartItem(${item.id}, ${item.quantity - 1})" class="qty-btn">-</button>
-                            <span style="min-width: 25px; text-align: center; font-weight: bold;">${item.quantity}</span>
-                            <button onclick="updateCartItem(${item.id}, ${item.quantity + 1})" class="qty-btn">+</button>
+                        <p class="cart-item-price">${item.price.toFixed(2)} LYD</p>
+                        <div class="cart-item-actions">
+                            <div class="qty-control">
+                                <button onclick="updateCartItem(${item.id}, ${item.quantity - 1})">-</button>
+                                <span>${item.quantity}</span>
+                                <button onclick="updateCartItem(${item.id}, ${item.quantity + 1})">+</button>
+                            </div>
+                            <div class="cart-item-total">${item.total.toFixed(2)} LYD</div>
                         </div>
-                    </td>
-                    <td data-label="Total" style="font-weight: 700; color: #b71c1c;">${item.total.toFixed(2)} LYD</td>
-                    <td data-label="Action">
-                        <button onclick="removeFromCart(${item.id})" class="delete-btn">
-                            <span style="font-size: 1.2rem;">&times;</span>
-                        </button>
-                    </td>
+                    </div>
                 `;
-                cartItemsContainer.appendChild(row);
+                cartItemsContainer.appendChild(card);
             });
 
-            cartTotalElement.textContent = cart.total.toFixed(2);
+            if (document.getElementById('cart-subtotal')) document.getElementById('cart-subtotal').textContent = cart.total.toFixed(2) + ' LYD';
+            cartTotalElement.textContent = cart.total.toFixed(2) + ' LYD';
         })
         .catch(err => console.error('Error loading cart:', err));
 }
