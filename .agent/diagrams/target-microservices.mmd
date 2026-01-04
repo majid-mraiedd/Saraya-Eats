@@ -1,0 +1,73 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#b71c1c','primaryTextColor':'#fff','primaryBorderColor':'#8a0e0e','lineColor':'#333','secondaryColor':'#333','tertiaryColor':'#d32f2f'}}}%%
+graph TB
+    Student[👤 Student]
+    Admin[👨‍💼 Admin]
+    
+    SPA[📱 Single Page App<br/>HTML/CSS/JS]
+    Gateway[🚪 API Gateway<br/>Express Gateway/Kong<br/>Request Routing]
+    WSGateway[⚡ WebSocket Gateway<br/>Socket.IO<br/>Real-time Events]
+    
+    subgraph UserBoundary["👥 User Service"]
+        UserAPI[User API<br/>Express.js]
+        UserDB[(User DB<br/>PostgreSQL)]
+    end
+    
+    subgraph ProductBoundary["📦 Product Service"]
+        ProdAPI[Product API<br/>Express.js]
+        ProdDB[(Product DB<br/>PostgreSQL)]
+    end
+    
+    subgraph CartBoundary["🛒 Cart Service"]
+        CartAPI[Cart API<br/>Express.js]
+        CartDB[(Cart DB<br/>Redis)]
+    end
+    
+    subgraph OrderBoundary["📋 Order Service"]
+        OrderAPI[Order API<br/>Express.js]
+        OrderDB[(Order DB<br/>PostgreSQL)]
+    end
+    
+    Broker[📨 Message Broker<br/>RabbitMQ/Redis<br/>Event Distribution]
+    
+    Student --> SPA
+    Admin --> SPA
+    SPA -->|REST/JSON| Gateway
+    SPA -->|WebSocket| WSGateway
+    
+    Gateway --> UserAPI
+    Gateway --> ProdAPI
+    Gateway --> CartAPI
+    Gateway --> OrderAPI
+    
+    UserAPI --> UserDB
+    ProdAPI --> ProdDB
+    CartAPI --> CartDB
+    CartAPI -.->|HTTP: Get product details| ProdAPI
+    OrderAPI --> OrderDB
+    OrderAPI -.->|HTTP: Get cart| CartAPI
+    OrderAPI -.->|HTTP: Validate products| ProdAPI
+    OrderAPI -.->|HTTP: Validate user| UserAPI
+    
+    OrderAPI -->|Publish events| Broker
+    CartAPI -->|Subscribe to events| Broker
+    Broker -->|Push events| WSGateway
+    WSGateway -->|Emit updates| SPA
+    
+    style Student fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+    style Admin fill:#d32f2f,stroke:#b71c1c,stroke-width:2px,color:#fff
+    style SPA fill:#333,stroke:#000,stroke-width:2px,color:#fff
+    style Gateway fill:#b71c1c,stroke:#8a0e0e,stroke-width:3px,color:#fff
+    style WSGateway fill:#d32f2f,stroke:#b71c1c,stroke-width:2px,color:#fff
+    style UserBoundary fill:#f5f5f5,stroke:#555,stroke-width:2px
+    style ProductBoundary fill:#f5f5f5,stroke:#555,stroke-width:2px
+    style CartBoundary fill:#f5f5f5,stroke:#555,stroke-width:2px
+    style OrderBoundary fill:#f5f5f5,stroke:#555,stroke-width:2px
+    style Broker fill:#666,stroke:#333,stroke-width:3px,color:#fff
+    style UserAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+    style ProdAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+    style CartAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+    style OrderAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+    style UserDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+    style ProdDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+    style CartDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+    style OrderDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff

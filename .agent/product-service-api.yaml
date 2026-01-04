@@ -1,0 +1,782 @@
+# Product Service - OpenAPI Specification
+# This file can be imported into Swagger Editor or Postman
+
+openapi: 3.0.3
+info:
+  title: Saraya Eats - Product Service API
+  description: |
+    Product Catalog and Inventory Management Service
+    
+    This service manages:
+    - Product catalog (CRUD operations)
+    - Categories
+    - Product availability
+    - Inventory tracking (future)
+    
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your_jwt_token>
+    ```
+    
+    ## Rate Limiting
+    - Anonymous: 100 requests/minute
+    - Authenticated: 1000 requests/minute
+    - Admin: 5000 requests/minute
+    
+  version: 2.0.0
+  contact:
+    name: Saraya Eats Development Team
+    email: dev@sarayaeats.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.sarayaeats.com/products/v2
+    description: Production server
+  - url: https://staging-api.sarayaeats.com/products/v2
+    description: Staging server
+  - url: http://localhost:3002/api/v2
+    description: Development server
+
+tags:
+  - name: Products
+    description: Product catalog operations
+  - name: Categories
+    description: Product category management
+  - name: Admin
+    description: Administrative operations (requires admin role)
+  - name: Health
+    description: Service health and monitoring
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns service health status
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: "2.0.0"
+
+  /products:
+    get:
+      tags:
+        - Products
+      summary: Get all available products
+      description: |
+        Returns a paginated list of products. By default, only available products are returned.
+        
+        **Filtering:**
+        - Filter by category
+        - Filter by availability status
+        
+        **Pagination:**
+        - Default page size: 20
+        - Maximum page size: 100
+      operationId: getProducts
+      parameters:
+        - name: category
+          in: query
+          description: Filter by category ID
+          required: false
+          schema:
+            type: integer
+          example: 1
+        - name: available
+          in: query
+          description: Filter by availability status
+          required: false
+          schema:
+            type: boolean
+            default: true
+        - name: search
+          in: query
+          description: Search in product name and description
+          required: false
+          schema:
+            type: string
+          example: "burger"
+        - name: page
+          in: query
+          description: Page number (1-indexed)
+          required: false
+          schema:
+            type: integer
+            default: 1
+            minimum: 1
+        - name: limit
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: sort
+          in: query
+          description: Sort field and direction
+          required: false
+          schema:
+            type: string
+            enum: [name_asc, name_desc, price_asc, price_desc, created_asc, created_desc]
+            default: created_desc
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+              examples:
+                success:
+                  value:
+                    data:
+                      - id: 1
+                        name: "Classic Burger"
+                        description: "Juicy beef patty with fresh vegetables"
+                        price: 5.99
+                        category:
+                          id: 1
+                          name: "Burgers"
+                        image_url: "/uploads/burger.jpg"
+                        is_available: true
+                        created_at: "2025-01-15T10:30:00Z"
+                        updated_at: "2025-01-15T10:30:00Z"
+                    pagination:
+                      page: 1
+                      limit: 20
+                      total: 45
+                      total_pages: 3
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Products
+        - Admin
+      summary: Create a new product
+      description: |
+        Creates a new product in the catalog.
+        
+        **Requires:** Admin role
+        
+        **Validation:**
+        - Name: Required, max 255 characters
+        - Price: Required, must be positive
+        - Category: Must exist
+      operationId: createProduct
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+            examples:
+              burger:
+                value:
+                  name: "Premium Burger"
+                  description: "Angus beef with caramelized onions"
+                  price: 8.99
+                  category_id: 1
+                  image_url: "/uploads/premium-burger.jpg"
+      responses:
+        '201':
+          description: Product created successfully
+          headers:
+            Location:
+              description: URL of the created product
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /products/{productId}:
+    get:
+      tags:
+        - Products
+      summary: Get product by ID
+      description: Returns detailed information about a specific product
+      operationId: getProductById
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Products
+        - Admin
+      summary: Update product
+      description: |
+        Updates an existing product. All fields are optional.
+        
+        **Requires:** Admin role
+      operationId: updateProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+      responses:
+        '200':
+          description: Product updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Products
+        - Admin
+      summary: Delete product
+      description: |
+        Soft deletes a product (marks as unavailable).
+        
+        **Requires:** Admin role
+        
+        **Note:** Products are never hard-deleted to maintain order history integrity.
+      operationId: deleteProduct
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      responses:
+        '204':
+          description: Product deleted successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /products/{productId}/availability:
+    patch:
+      tags:
+        - Products
+        - Admin
+      summary: Update product availability
+      description: |
+        Enable or disable a product without deleting it.
+        
+        **Requires:** Admin role
+        
+        **Use cases:**
+        - Temporarily out of stock
+        - Seasonal items
+        - Testing new products
+      operationId: updateProductAvailability
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProductId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - is_available
+              properties:
+                is_available:
+                  type: boolean
+                  description: Whether the product should be available for purchase
+            examples:
+              disable:
+                value:
+                  is_available: false
+              enable:
+                value:
+                  is_available: true
+      responses:
+        '200':
+          description: Availability updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Product'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /products/batch:
+    post:
+      tags:
+        - Products
+      summary: Get multiple products by IDs
+      description: |
+        Returns details for multiple products in a single request.
+        
+        **Use cases:**
+        - Cart Service: Get details for all cart items
+        - Order Service: Validate products during checkout
+        
+        **Limits:**
+        - Maximum 100 product IDs per request
+      operationId: getProductsBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_ids
+              properties:
+                product_ids:
+                  type: array
+                  items:
+                    type: integer
+                  minItems: 1
+                  maxItems: 100
+                  example: [1, 2, 3, 4, 5]
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  not_found:
+                    type: array
+                    items:
+                      type: integer
+                    description: IDs that were not found
+              examples:
+                partial_success:
+                  value:
+                    data:
+                      - id: 1
+                        name: "Burger"
+                        price: 5.99
+                      - id: 2
+                        name: "Pizza"
+                        price: 7.99
+                    not_found: [999]
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: Get all categories
+      description: Returns a list of all product categories
+      operationId: getCategories
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Category'
+              examples:
+                success:
+                  value:
+                    data:
+                      - id: 1
+                        name: "Burgers"
+                        description: "All types of burgers"
+                        created_at: "2025-01-01T00:00:00Z"
+                      - id: 2
+                        name: "Pizzas"
+                        description: "Italian pizzas"
+                        created_at: "2025-01-01T00:00:00Z"
+
+    post:
+      tags:
+        - Categories
+        - Admin
+      summary: Create category
+      description: |
+        Creates a new product category.
+        
+        **Requires:** Admin role
+      operationId: createCategory
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                  example: "Desserts"
+                description:
+                  type: string
+                  example: "Sweet treats and desserts"
+      responses:
+        '201':
+          description: Category created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Category with this name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - name
+        - price
+        - is_available
+      properties:
+        id:
+          type: integer
+          description: Unique product identifier
+          example: 456
+        name:
+          type: string
+          description: Product name
+          maxLength: 255
+          example: "Premium Burger"
+        description:
+          type: string
+          description: Detailed product description
+          example: "Juicy beef patty with fresh vegetables and special sauce"
+        price:
+          type: number
+          format: decimal
+          description: Product price in USD
+          minimum: 0
+          example: 6.99
+        category:
+          $ref: '#/components/schemas/Category'
+        image_url:
+          type: string
+          format: uri
+          description: URL to product image
+          example: "/uploads/burger.jpg"
+        is_available:
+          type: boolean
+          description: Whether the product is currently available for purchase
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when product was created
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when product was last updated
+
+    ProductCreate:
+      type: object
+      required:
+        - name
+        - price
+        - category_id
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          example: "New Burger"
+        description:
+          type: string
+          example: "Delicious new burger"
+        price:
+          type: number
+          format: decimal
+          minimum: 0.01
+          example: 5.99
+        category_id:
+          type: integer
+          example: 1
+        image_url:
+          type: string
+          format: uri
+          example: "/uploads/new-burger.jpg"
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        price:
+          type: number
+          format: decimal
+          minimum: 0.01
+        category_id:
+          type: integer
+        image_url:
+          type: string
+          format: uri
+        is_available:
+          type: boolean
+
+    Category:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+          description: Unique category identifier
+          example: 1
+        name:
+          type: string
+          description: Category name
+          maxLength: 100
+          example: "Burgers"
+        description:
+          type: string
+          description: Category description
+          example: "All types of burgers"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when category was created
+
+    Pagination:
+      type: object
+      required:
+        - page
+        - limit
+        - total
+        - total_pages
+      properties:
+        page:
+          type: integer
+          description: Current page number (1-indexed)
+          example: 1
+        limit:
+          type: integer
+          description: Number of items per page
+          example: 20
+        total:
+          type: integer
+          description: Total number of items
+          example: 150
+        total_pages:
+          type: integer
+          description: Total number of pages
+          example: 8
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              description: Machine-readable error code
+              example: "PRODUCT_NOT_FOUND"
+            message:
+              type: string
+              description: Human-readable error message
+              example: "Product with ID 456 not found"
+            details:
+              type: object
+              description: Additional error details
+              additionalProperties: true
+
+  parameters:
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      description: Unique product identifier
+      schema:
+        type: integer
+      example: 456
+
+  responses:
+    BadRequest:
+      description: Bad request - Invalid input parameters
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            validation_error:
+              value:
+                error:
+                  code: "VALIDATION_ERROR"
+                  message: "Invalid input parameters"
+                  details:
+                    fields:
+                      - field: "price"
+                        message: "Price must be a positive number"
+    
+    Unauthorized:
+      description: Unauthorized - Missing or invalid authentication token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            missing_token:
+              value:
+                error:
+                  code: "UNAUTHORIZED"
+                  message: "Authentication token is required"
+    
+    Forbidden:
+      description: Forbidden - Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            insufficient_permissions:
+              value:
+                error:
+                  code: "FORBIDDEN"
+                  message: "Admin role required for this operation"
+    
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            product_not_found:
+              value:
+                error:
+                  code: "PRODUCT_NOT_FOUND"
+                  message: "Product with ID 456 not found"
+    
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            server_error:
+              value:
+                error:
+                  code: "INTERNAL_SERVER_ERROR"
+                  message: "An unexpected error occurred"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token obtained from the User Service.
+        
+        Include in requests as:
+        ```
+        Authorization: Bearer <your_jwt_token>
+        ```

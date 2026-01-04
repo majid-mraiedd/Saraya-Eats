@@ -1,0 +1,26 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#b71c1c','primaryTextColor':'#fff','primaryBorderColor':'#8a0e0e','lineColor':'#333','secondaryColor':'#333','tertiaryColor':'#d32f2f'}}}%%
+graph TB
+    subgraph "External Actors"
+        Student[👤 Student<br/>University student<br/>ordering food]
+        Admin[👨‍💼 Admin<br/>Cafeteria staff<br/>managing orders]
+    end
+    
+    subgraph "Saraya Eats Platform"
+        System[🏪 Saraya Eats<br/>E-commerce Platform<br/>Food ordering system]
+    end
+    
+    subgraph "External Systems"
+        Browser[🌐 Web Browser<br/>Chrome, Firefox, Safari]
+        Database[(💾 SQLite Database<br/>Persistent storage)]
+    end
+    
+    Student -->|Uses| Browser
+    Admin -->|Uses| Browser
+    Browser -->|REST API<br/>WebSocket| System
+    System -->|SQL Queries| Database
+    
+    style Student fill:#b71c1c,stroke:#8a0e0e,stroke-width:3px,color:#fff
+    style Admin fill:#d32f2f,stroke:#b71c1c,stroke-width:3px,color:#fff
+    style System fill:#333,stroke:#000,stroke-width:3px,color:#fff
+    style Browser fill:#666,stroke:#333,stroke-width:2px,color:#fff
+    style Database fill:#1a1a1a,stroke:#000,stroke-width:3px,color:#fff

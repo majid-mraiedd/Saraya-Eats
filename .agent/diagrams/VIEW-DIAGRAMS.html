@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saraya Eats - Architecture Diagrams</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #b71c1c 0%, #8a0e0e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-button:hover {
+            background: rgba(0, 0, 0, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .tab-button.active {
+            background: #333;
+            color: white;
+            border-color: #333;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .diagram-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: none;
+            overflow-x: auto;
+        }
+
+        .diagram-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .diagram-title {
+            font-size: 1.8rem;
+            color: #b71c1c;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #b71c1c;
+            font-weight: 700;
+        }
+
+        .diagram-description {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .instructions h3 {
+            color: #b71c1c;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .instructions ul {
+            margin-left: 20px;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .instructions code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #b71c1c;
+        }
+
+        .instructions a {
+            color: #b71c1c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .instructions a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .tab-button {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .diagram-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🏗️ Saraya Eats Architecture Diagrams</h1>
+            <p class="subtitle">Microservices Migration - Visual Documentation</p>
+        </header>
+
+        <div class="instructions">
+            <h3>📖 How to View Diagrams</h3>
+            <ul>
+                <li><strong>This Page:</strong> Click the tabs below to view each diagram</li>
+                <li><strong>VS Code:</strong> Install "Markdown Preview Mermaid Support" extension</li>
+                <li><strong>Online:</strong> Copy diagram code to <a href="https://mermaid.live/"
+                        target="_blank">mermaid.live</a></li>
+                <li><strong>Zoom:</strong> Use <code>Ctrl + Mouse Wheel</code> to zoom in/out</li>
+            </ul>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showDiagram('context')">
+                🌍 System Context
+            </button>
+            <button class="tab-button" onclick="showDiagram('monolith')">
+                🏢 Current Monolith
+            </button>
+            <button class="tab-button" onclick="showDiagram('microservices')">
+                🚀 Target Microservices
+            </button>
+            <button class="tab-button" onclick="showDiagram('journey')">
+                🗺️ Migration Journey
+            </button>
+        </div>
+
+        <!-- System Context Diagram -->
+        <div id="context" class="diagram-container active">
+            <h2 class="diagram-title">System Context Diagram</h2>
+            <p class="diagram-description">
+                High-level view of the Saraya Eats platform showing external actors (Students, Admins)
+                and how they interact with the system through web browsers.
+            </p>
+            <div class="mermaid">
+                graph TB
+                subgraph "External Actors"
+                Student[👤 Student<br />University student<br />ordering food]
+                Admin[👨‍💼 Admin<br />Cafeteria staff<br />managing orders]
+                end
+
+                subgraph "Saraya Eats Platform"
+                System[🏪 Saraya Eats<br />E-commerce Platform<br />Food ordering system]
+                end
+
+                subgraph "External Systems"
+                Browser[🌐 Web Browser<br />Chrome, Firefox, Safari]
+                Database[(💾 SQLite Database<br />Persistent storage)]
+                end
+
+                Student -->|Uses| Browser
+                Admin -->|Uses| Browser
+                Browser -->|REST API<br />WebSocket| System
+                System -->|SQL Queries| Database
+
+                style Student fill:#b71c1c,stroke:#8a0e0e,stroke-width:3px,color:#fff
+                style Admin fill:#d32f2f,stroke:#b71c1c,stroke-width:3px,color:#fff
+                style System fill:#333,stroke:#000,stroke-width:3px,color:#fff
+                style Browser fill:#666,stroke:#333,stroke-width:2px,color:#fff
+                style Database fill:#1a1a1a,stroke:#000,stroke-width:3px,color:#fff
+            </div>
+        </div>
+
+        <!-- Current Monolith Diagram -->
+        <div id="monolith" class="diagram-container">
+            <h2 class="diagram-title">Current Monolithic Architecture</h2>
+            <p class="diagram-description">
+                Detailed view of the current monolithic implementation showing tight coupling between modules,
+                shared database with SQL JOINs, and service dependencies (highlighted in red).
+            </p>
+            <div class="mermaid">
+                graph TB
+                Student["👤 Student"]
+                Admin["👨‍💼 Admin"]
+                WebApp["📄 Web Application<br />HTML/CSS/JS"]
+                API["🔌 API Layer<br />Express Routes"]
+                Socket["⚡ Socket.IO<br />Real-time"]
+
+                UserSvc["👥 User Service"]
+                ProdSvc["📦 Product Service"]
+                CartSvc["🛒 Cart Service"]
+                OrderSvc["📋 Order Service"]
+                AnalyticsSvc["📊 Analytics"]
+
+                UserModel["User Model<br />SQL Queries"]
+                ProdModel["Product Model<br />SQL Queries"]
+                CartModel["Cart Model<br />SQL + JOINs"]
+                OrderModel["Order Model<br />SQL + JOINs"]
+
+                DB[("💾 SQLite Database<br />Shared by All")]
+
+                Student --> WebApp
+                Admin --> WebApp
+                WebApp --> API
+                API --> UserSvc
+                API --> ProdSvc
+                API --> CartSvc
+                API --> OrderSvc
+                API --> Socket
+
+                UserSvc --> UserModel
+                ProdSvc --> ProdModel
+                CartSvc --> CartModel
+                OrderSvc --> OrderModel
+                OrderSvc -.->|"⚠️ TIGHT COUPLING"| CartModel
+
+                UserModel --> DB
+                ProdModel --> DB
+                CartModel -.->|"JOIN products"| DB
+                OrderModel -.->|"JOIN users, products"| DB
+
+                style Student fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+                style Admin fill:#d32f2f,stroke:#b71c1c,stroke-width:2px,color:#fff
+                style WebApp fill:#333,stroke:#000,stroke-width:2px,color:#fff
+                style API fill:#333,stroke:#000,stroke-width:2px,color:#fff
+                style Socket fill:#666,stroke:#333,stroke-width:2px,color:#fff
+                style UserSvc fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style ProdSvc fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style CartSvc fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style OrderSvc fill:#d32f2f,stroke:#b71c1c,stroke-width:3px,color:#fff
+                style AnalyticsSvc fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style UserModel fill:#444,stroke:#222,stroke-width:2px,color:#fff
+                style ProdModel fill:#444,stroke:#222,stroke-width:2px,color:#fff
+                style CartModel fill:#d32f2f,stroke:#b71c1c,stroke-width:3px,color:#fff
+                style OrderModel fill:#d32f2f,stroke:#b71c1c,stroke-width:3px,color:#fff
+                style DB fill:#1a1a1a,stroke:#000,stroke-width:3px,color:#fff
+            </div>
+        </div>
+
+        <!-- Target Microservices Diagram -->
+        <div id="microservices" class="diagram-container">
+            <h2 class="diagram-title">Target Microservices Architecture</h2>
+            <p class="diagram-description">
+                Future state architecture with independent services, separate databases, API Gateway for routing,
+                and message broker for asynchronous event-driven communication.
+            </p>
+            <div class="mermaid">
+                graph TB
+                Student["👤 Student"]
+                Admin["👨‍💼 Admin"]
+                SPA["📱 Single Page App<br />HTML/CSS/JS"]
+                Gateway["🚪 API Gateway<br />Request Routing"]
+                WSGateway["⚡ WebSocket Gateway<br />Real-time Events"]
+
+                UserAPI["👥 User API<br />Express.js"]
+                UserDB[("User DB<br />PostgreSQL")]
+
+                ProdAPI["📦 Product API<br />Express.js"]
+                ProdDB[("Product DB<br />PostgreSQL")]
+
+                CartAPI["🛒 Cart API<br />Express.js"]
+                CartDB[("Cart DB<br />Redis")]
+
+                OrderAPI["📋 Order API<br />Express.js"]
+                OrderDB[("Order DB<br />PostgreSQL")]
+
+                Broker["📨 Message Broker<br />RabbitMQ/Redis"]
+
+                Student --> SPA
+                Admin --> SPA
+                SPA -->|REST/JSON| Gateway
+                SPA -->|WebSocket| WSGateway
+
+                Gateway --> UserAPI
+                Gateway --> ProdAPI
+                Gateway --> CartAPI
+                Gateway --> OrderAPI
+
+                UserAPI --> UserDB
+                ProdAPI --> ProdDB
+                CartAPI --> CartDB
+                CartAPI -.->|Get product details| ProdAPI
+                OrderAPI --> OrderDB
+                OrderAPI -.->|Get cart| CartAPI
+                OrderAPI -.->|Validate products| ProdAPI
+                OrderAPI -.->|Validate user| UserAPI
+
+                OrderAPI -->|Publish events| Broker
+                CartAPI -->|Subscribe| Broker
+                Broker -->|Push events| WSGateway
+                WSGateway -->|Updates| SPA
+
+                style Student fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+                style Admin fill:#d32f2f,stroke:#b71c1c,stroke-width:2px,color:#fff
+                style SPA fill:#333,stroke:#000,stroke-width:2px,color:#fff
+                style Gateway fill:#b71c1c,stroke:#8a0e0e,stroke-width:3px,color:#fff
+                style WSGateway fill:#d32f2f,stroke:#b71c1c,stroke-width:2px,color:#fff
+
+                style UserAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style UserDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+
+                style ProdAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style ProdDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+
+                style CartAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style CartDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+
+                style OrderAPI fill:#555,stroke:#333,stroke-width:2px,color:#fff
+                style OrderDB fill:#1a1a1a,stroke:#000,stroke-width:2px,color:#fff
+
+                style Broker fill:#666,stroke:#333,stroke-width:3px,color:#fff
+            </div>
+        </div>
+
+        <!-- Migration Journey Diagram -->
+        <div id="journey" class="diagram-container">
+            <h2 class="diagram-title">Migration Journey Timeline</h2>
+            <p class="diagram-description">
+                Complete migration roadmap from Phase 1 (Monolith - Complete) through Phase 4 (All Microservices).
+                Currently in Phase 3: Product Service extraction (10 weeks).
+            </p>
+            <div class="mermaid">
+                graph LR
+                subgraph Phase1["✅ Phase 1: Monolith (COMPLETE)"]
+                M1[Monolithic App<br />Single Database<br />All Modules Coupled]
+                end
+
+                subgraph Phase2["✅ Phase 2: Analysis (COMPLETE)"]
+                A1[Bottleneck<br />Analysis]
+                A2[C4 Diagrams]
+                A3[Risk<br />Assessment]
+                end
+
+                subgraph Phase3["🔄 Phase 3: Product Service (10 weeks)"]
+                direction TB
+                P1[Week 1-2:<br />Database Setup]
+                P2[Week 3-4:<br />API Development]
+                P3[Week 5-6:<br />Integration]
+                P4[Week 7-8:<br />Event-Driven]
+                P5[Week 9-10:<br />Cutover]
+
+                P1 --> P2 --> P3 --> P4 --> P5
+                end
+
+                subgraph Phase4["⏳ Phase 4: Remaining Services (20 weeks)"]
+                direction TB
+                S1[User Service<br />Week 11-15]
+                S2[Cart Service<br />Week 16-20]
+                S3[Order Service<br />Week 21-25]
+                S4[Analytics Service<br />Week 26-30]
+
+                S1 --> S2 --> S3 --> S4
+                end
+
+                Phase1 --> Phase2
+                Phase2 --> Phase3
+                Phase3 --> Phase4
+
+                style Phase1 fill:#e8f5e9,stroke:#4CAF50,stroke-width:3px
+                style Phase2 fill:#e8f5e9,stroke:#4CAF50,stroke-width:3px
+                style Phase3 fill:#fff3e0,stroke:#FF9800,stroke-width:3px
+                style Phase4 fill:#f5f5f5,stroke:#9E9E9E,stroke-width:2px
+
+                style M1 fill:#4CAF50,stroke:#2E7D32,stroke-width:2px,color:#fff
+                style A1 fill:#4CAF50,stroke:#2E7D32,stroke-width:2px,color:#fff
+                style A2 fill:#4CAF50,stroke:#2E7D32,stroke-width:2px,color:#fff
+                style A3 fill:#4CAF50,stroke:#2E7D32,stroke-width:2px,color:#fff
+
+                style P1 fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+                style P2 fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+                style P3 fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+                style P4 fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+                style P5 fill:#b71c1c,stroke:#8a0e0e,stroke-width:2px,color:#fff
+
+                style S1 fill:#333,stroke:#000,stroke-width:2px,color:#fff
+                style S2 fill:#333,stroke:#000,stroke-width:2px,color:#fff
+                style S3 fill:#333,stroke:#000,stroke-width:2px,color:#fff
+                style S4 fill:#333,stroke:#000,stroke-width:2px,color:#fff
+            </div>
+        </div>
+
+        <footer>
+            <p>Saraya Eats - Microservices Migration Plan | December 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#b71c1c',
+                primaryTextColor: '#fff',
+                primaryBorderColor: '#8a0e0e',
+                lineColor: '#333',
+                secondaryColor: '#333',
+                tertiaryColor: '#d32f2f'
+            }
+        });
+
+        function showDiagram(diagramId) {
+            // Hide all diagrams
+            document.querySelectorAll('.diagram-container').forEach(container => {
+                container.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected diagram
+            document.getElementById(diagramId).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+
+</html>
