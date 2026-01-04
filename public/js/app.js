@@ -18,13 +18,42 @@ const translations = {
         'nav-menu': 'Menu',
         'nav-cart': 'Cart',
         'nav-login': 'Login',
+        'nav-admin': 'Admin',
+        'nav-orders': 'Orders',
+        'nav-profile': 'Profile',
+        'landing-title': 'Freshly Prepared, <br> Just for You',
+        'landing-subtitle': 'Discover the best flavors at Saraya Hamra University',
+        'menu-go-btn': 'Go to Menu',
+        'scroll-explore': 'Scroll to explore',
+        'search-placeholder': 'Search menu...',
+        'categories-title': 'Categories',
+        'cat-all': 'All Items',
+        'floating-cart-text': 'Cart',
+        'footer-about': 'Bringing premium dining to the heart of Saraya Hamra University campus.',
+        'footer-contact': 'Contact Us',
+        'footer-follow': 'Follow Us',
         'profile-title': 'My Profile',
         'profile-username-label': 'University ID / Username',
-        'profile-email-label': 'Email Address',
+        'profile-full-name-label': 'Full Name',
         'profile-password-label': 'New Password (leave blank to keep current)',
         'profile-save-btn': 'Save Changes',
         'profile-signout-btn': 'Sign Out',
-        'dark-mode-btn': 'Dark Mode'
+        'dark-mode-btn': 'Dark Mode',
+        'add-to-cart': 'Add to Cart',
+        'out-of-stock': 'Sold Out',
+        'toast-added': 'Added to cart!',
+        'toast-error': 'An error occurred',
+        'cart-title': 'Your Shopping Cart',
+        'cart-empty': 'Your cart is empty.',
+        'cart-total': 'Total',
+        'cart-checkout': 'Checkout Now',
+        'order-status-pending': 'Pending',
+        'order-status-accepted': 'Preparing',
+        'order-status-ready': 'Ready for Pickup',
+        'order-status-completed': 'Completed',
+        'receipt-title': 'SARAYA EATS',
+        'receipt-pickup-note': '📱 SHOW THIS TO ADMIN FOR PICKUP',
+        'receipt-close': 'Close'
     },
     ar: {
         'app-name': 'سرايا إيتس',
@@ -32,15 +61,75 @@ const translations = {
         'nav-menu': 'القائمة',
         'nav-cart': 'السلة',
         'nav-login': 'تسجيل الدخول',
+        'nav-admin': 'لوحة التحكم',
+        'nav-orders': 'طلباتي',
+        'nav-profile': 'الملف الشخصي',
+        'landing-title': 'مُحضّر طازجاً، <br> خصيصاً لك',
+        'landing-subtitle': 'اكتشف أفضل النكهات في جامعة السرايا الحمراء',
+        'menu-go-btn': 'اذهب إلى القائمة',
+        'scroll-explore': 'مرر للاكتشاف',
+        'search-placeholder': 'ابحث في القائمة...',
+        'categories-title': 'الأصناف',
+        'cat-all': 'كل الأصناف',
+        'floating-cart-text': 'السلة',
+        'footer-about': 'نقدم تجربة طعام فاخرة في قلب حرم جامعة السرايا الحمراء.',
+        'footer-contact': 'اتصل بنا',
+        'footer-follow': 'تابعنا',
         'profile-title': 'ملفي الشخصي',
-        'profile-username-label': 'معرف الجامعة / اسم المستخدم',
-        'profile-email-label': 'عنوان البريد الإلكتروني',
+        'profile-username-label': 'الرقم الجامعي / اسم المستخدم',
+        'profile-full-name-label': 'الاسم بالكامل',
         'profile-password-label': 'كلمة المرور الجديدة (اتركها فارغة للاحتفاظ بالحالية)',
         'profile-save-btn': 'حفظ التغييرات',
         'profile-signout-btn': 'تسجيل الخروج',
-        'dark-mode-btn': 'الوضع الداكن'
+        'dark-mode-btn': 'الوضع الداكن',
+        'add-to-cart': 'أضف إلى السلة',
+        'out-of-stock': 'نفدت الكمية',
+        'toast-added': 'تمت الإضافة للسلة!',
+        'toast-error': 'حدث خطأ ما',
+        'cart-title': 'سلة التسوق الخاصة بك',
+        'cart-empty': 'سلتك فارغة حالياً.',
+        'cart-total': 'الإجمالي',
+        'cart-checkout': 'إتمام الطلب الآن',
+        'order-status-pending': 'قيد الانتظار',
+        'order-status-accepted': 'جاري التحضير',
+        'order-status-ready': 'جاهز للاستلام',
+        'order-status-completed': 'تم الاستلام',
+        'receipt-title': 'سرايا إيتس',
+        'receipt-pickup-note': '📱 أظهر هذا للموظف عند الاستلام',
+        'receipt-close': 'إغلاق'
     }
 };
+
+// Sound Effects System
+const sounds = {
+    pop: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'), // Clean pop
+    success: new Audio('https://assets.mixkit.co/active_storage/sfx/596/596-preview.mp3') // Soft success
+};
+
+function playSound(type) {
+    try {
+        if (sounds[type]) {
+            sounds[type].volume = 0.3;
+            sounds[type].currentTime = 0;
+            sounds[type].play().catch(() => { });
+        }
+    } catch (e) { }
+}
+
+function showSkeletons(containerId, count = 6) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    container.innerHTML = Array(count).fill(0).map(() => `
+        <div class="product-card skeleton product-skeleton">
+            <div class="skeleton-img skeleton"></div>
+            <div class="skeleton-title skeleton"></div>
+            <div class="skeleton-text skeleton"></div>
+            <div class="skeleton-text skeleton" style="width: 60%"></div>
+            <div class="skeleton-btn skeleton"></div>
+        </div>
+    `).join('');
+}
 
 // Initialize theme and language on page load
 function initializeSettings() {
@@ -61,9 +150,19 @@ function applyLanguage(lang) {
     elements.forEach(element => {
         const key = element.getAttribute('data-translate');
         if (translations[lang] && translations[lang][key]) {
-            element.textContent = translations[lang][key];
+            if (element.tagName === 'INPUT' && element.hasAttribute('placeholder')) {
+                element.placeholder = translations[lang][key];
+            } else {
+                element.innerHTML = translations[lang][key];
+            }
         }
     });
+
+    // Update specific dynamic elements
+    const catTitle = document.getElementById('current-category-title');
+    if (catTitle && catTitle.textContent.toLowerCase() === 'all items') {
+        catTitle.textContent = lang === 'en' ? 'All Items' : 'كل الأصناف';
+    }
 
     // Update language button text
     const languageText = document.getElementById('language-text');
@@ -157,6 +256,21 @@ function showConfirm(title, message, callback) {
         overlay.remove();
         callback();
     };
+}
+
+// Register Service Worker for PWA
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW registration failed:', err));
+    });
+}
+
+// Link Manifest
+if (!document.querySelector('link[rel="manifest"]')) {
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = '/manifest.json';
+    document.head.appendChild(manifestLink);
 }
 
 // --- General Logic ---
@@ -619,7 +733,7 @@ async function loadProducts() {
     const productList = document.getElementById('product-list');
     if (!productList) return;
 
-    productList.innerHTML = '<p>Loading...</p>';
+    showSkeletons('product-list', 8);
 
     try {
         const response = await fetch('/api/products');
@@ -630,23 +744,23 @@ async function loadProducts() {
 
     } catch (error) {
         console.error('Error:', error);
-        productList.innerHTML = '<p>Error loading products.</p>';
+        productList.innerHTML = `<p style="color:red; text-align:center; padding:2rem;">Error loading menu. Please try again.</p>`;
     }
 }
 
 async function loadCategoriesForSidebar() {
     const list = document.getElementById('menu-categories');
     if (!list) return;
+    const currentLang = localStorage.getItem('language') || 'en';
 
     try {
         const res = await fetch('/api/categories');
         const categories = await res.json();
 
-        // Build list without overriding background/color via inline styles
         let html = `
             <li>
                 <button onclick="filterByCategory('all')" class="category-btn active" data-cat="all">
-                    All Items
+                    ${currentLang === 'en' ? 'All Items' : 'كل الأصناف'}
                 </button>
             </li>
         `;
@@ -666,6 +780,7 @@ async function loadCategoriesForSidebar() {
 
 function filterByCategory(category) {
     currentCategory = category;
+    const currentLang = localStorage.getItem('language') || 'en';
 
     // Update UI
     document.querySelectorAll('.category-btn').forEach(btn => {
@@ -675,7 +790,14 @@ function filterByCategory(category) {
         }
     });
 
-    document.getElementById('current-category-title').textContent = category === 'all' ? 'All Items' : category;
+    const titleEl = document.getElementById('current-category-title');
+    if (titleEl) {
+        if (category === 'all') {
+            titleEl.textContent = currentLang === 'en' ? 'All Items' : 'كل الأصناف';
+        } else {
+            titleEl.textContent = category;
+        }
+    }
 
     // Trigger filter
     filterMenu();
@@ -795,7 +917,7 @@ function addToCart(productId, btnElement = null) {
             if (data.error) {
                 showToast('Error: ' + data.error, 'error');
             } else {
-                // showToast('Item added to cart!', 'success'); // REMOVED as requested
+                playSound('pop');
                 updateCartBadge(); // Update badge count
 
                 // Visual feedback on the button

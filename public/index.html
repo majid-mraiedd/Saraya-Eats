@@ -21,23 +21,24 @@
         </div>
         <nav>
             <ul>
-                <li><a href="index.html">Home</a></li>
-                <li><a href="login.html">Login</a></li>
+                <li><a href="index.html" data-translate="nav-home">Home</a></li>
+                <li><a href="login.html" data-translate="nav-login">Login</a></li>
             </ul>
         </nav>
     </header>
 
     <section id="menu-landing">
         <div class="landing-content">
-            <h2 class="landing-title">Freshly Prepared, <br> Just for You</h2>
-            <p class="landing-subtitle">Discover the best flavors at Saraya Hamra University</p>
+            <h2 class="landing-title" data-translate="landing-title">Freshly Prepared, <br> Just for You</h2>
+            <p class="landing-subtitle" data-translate="landing-subtitle">Discover the best flavors at Saraya Hamra
+                University</p>
             <button class="menu-go-btn" onclick="scrollToMenu()">
-                <span>Go to Menu</span>
+                <span data-translate="menu-go-btn">Go to Menu</span>
             </button>
         </div>
         <div class="scroll-indicator" onclick="scrollToMenu()">
             <div class="mouse"></div>
-            <p>Scroll to explore</p>
+            <p data-translate="scroll-explore">Scroll to explore</p>
         </div>
     </section>
 
@@ -56,14 +57,16 @@
     <main class="menu-layout" id="menu-main">
         <aside class="menu-sidebar">
             <div class="search-box">
-                <input type="text" id="menu-search" placeholder="Search menu..." onkeyup="filterMenu()">
+                <input type="text" id="menu-search" placeholder="Search menu..." onkeyup="filterMenu()"
+                    data-translate="search-placeholder">
             </div>
 
             <div class="category-list">
-                <h3>Categories</h3>
+                <h3 data-translate="categories-title">Categories</h3>
                 <ul id="menu-categories">
                     <li>
-                        <button onclick="filterByCategory('all')" class="category-btn active">All Items</button>
+                        <button onclick="filterByCategory('all')" class="category-btn active"
+                            data-translate="cat-all">All Items</button>
                     </li>
                 </ul>
             </div>
@@ -98,16 +101,17 @@
     <footer>
         <div class="footer-content">
             <div class="footer-section">
-                <h3>Saraya Eats</h3>
-                <p>Bringing premium dining to the heart of Saraya Hamra University campus.</p>
+                <h3 data-translate="app-name">Saraya Eats</h3>
+                <p data-translate="footer-about">Bringing premium dining to the heart of Saraya Hamra University campus.
+                </p>
             </div>
             <div class="footer-section">
-                <h3>Contact Us</h3>
+                <h3 data-translate="footer-contact">Contact Us</h3>
                 <p>📞 <span id="uni-phone">+218915177136</span></p>
                 <p>📍 <span id="uni-location">Tripoli, Ly</span></p>
             </div>
             <div class="footer-section">
-                <h3>Follow Us</h3>
+                <h3 data-translate="footer-follow">Follow Us</h3>
                 <div class="social-icons">
                     <a href="https://www.shu.edu.ly/" target="_blank" title="University Website">
                         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
@@ -125,7 +129,8 @@
                             <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
                         </svg>
                     </a>
-                    <a href="https://www.instagram.com/shu.edu.ly?igshid=NTc4MTIwNjQ2YQ%3D%3D" target="_blank" title="Instagram">
+                    <a href="https://www.instagram.com/shu.edu.ly?igshid=NTc4MTIwNjQ2YQ%3D%3D" target="_blank"
+                        title="Instagram">
                         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
                             fill="none" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
