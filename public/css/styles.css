@@ -1336,9 +1336,16 @@ body.dark-mode .status-step.active .status-circle {
     background-color: #fce4e4;
     border-radius: 12px;
     margin-bottom: 18px;
-    padding: 15px;
-    transition: background-color 0.3s ease;
+    padding: 8px;
+    transition: background-color 0.3s ease, transform 0.3s ease;
 }
+
+/* Make donut image more prominent as requested */
+.product-card img[alt*="Donut"],
+.product-card img[alt*="donut"] {
+    transform: scale(1.1);
+}
+
 
 body.dark-mode .product-card img {
     background-color: #2d1a1a;
