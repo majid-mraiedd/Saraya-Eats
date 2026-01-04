@@ -2472,7 +2472,7 @@ body.dark-mode .confirm-btn.no {
     height: 90vh;
     width: 100%;
     position: relative;
-    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url('../images/menu-hero.png');
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url('../images/menu-hero.jpeg');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
