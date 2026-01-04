@@ -2472,10 +2472,7 @@ body.dark-mode .confirm-btn.no {
     height: 90vh;
     width: 100%;
     position: relative;
-    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url('../images/menu-hero.jpeg');
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url('../images/menu-hero.jpeg') center/cover no-repeat fixed;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2622,6 +2619,14 @@ body.dark-mode .confirm-btn.no {
         width: 55px;
         height: 55px;
     }
+
+    #menu-landing {
+        background-attachment: scroll;
+        /* Fixes "top corner" zoom issue on mobile */
+        height: 100vh;
+        /* Better full-screen coverage on mobile */
+    }
+
 }
 
 /* Disable double-tap zoom on buttons and interactive elements */
