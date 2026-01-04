@@ -872,7 +872,7 @@ function loadCart() {
 
             if (!cart || !cart.items || cart.items.length === 0) {
                 cartItemsContainer.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">Your cart is empty.</p>';
-                if (document.getElementById('cart-subtotal')) document.getElementById('cart-subtotal').textContent = '0.00 LYD';
+                cartTotalElement.textContent = '0.00 LYD';
                 cartTotalElement.textContent = '0.00 LYD';
                 return;
             }
@@ -908,7 +908,7 @@ function loadCart() {
                 cartItemsContainer.appendChild(card);
             });
 
-            if (document.getElementById('cart-subtotal')) document.getElementById('cart-subtotal').textContent = cart.total.toFixed(2) + ' LYD';
+            cartTotalElement.textContent = cart.total.toFixed(2) + ' LYD';
             cartTotalElement.textContent = cart.total.toFixed(2) + ' LYD';
         })
         .catch(err => console.error('Error loading cart:', err));
@@ -1027,7 +1027,6 @@ function loadAdminOrders() {
                         ${item.selected_variant ? `<br><small style="color:#b71c1c; font-weight:bold;">${item.selected_variant}</small>` : ''}
                     </td>
                     <td data-label="Qty">${item.quantity}</td>
-                    <td data-label="Price">${(item.price_at_time || 0).toFixed(2)} LYD</td>
                     <td data-label="Total">${((item.quantity || 0) * (item.price_at_time || 0)).toFixed(2)} LYD</td>
                 </tr>
             `).join('');
@@ -1044,7 +1043,7 @@ function loadAdminOrders() {
                 <div class="order-details" id="order-details-${order.id}" style="display: none; padding: 15px; border-top: 1px solid #eee;">
                     <table style="width:100%; text-align:left;">
                         <thead>
-                            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+                            <tr><th>Item</th><th style="text-align:center;">Qty</th><th style="text-align:right;">Subtotal</th></tr>
                         </thead>
                         <tbody>${itemsHtml}</tbody>
                     </table>
