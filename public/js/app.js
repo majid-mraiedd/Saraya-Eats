@@ -873,7 +873,6 @@ function loadCart() {
             if (!cart || !cart.items || cart.items.length === 0) {
                 cartItemsContainer.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">Your cart is empty.</p>';
                 cartTotalElement.textContent = '0.00 LYD';
-                cartTotalElement.textContent = '0.00 LYD';
                 return;
             }
 
@@ -894,7 +893,6 @@ function loadCart() {
                             </div>
                             <button onclick="removeFromCart(${item.id})" class="item-remove-btn">&times;</button>
                         </div>
-                        <p class="cart-item-price">${item.price.toFixed(2)} LYD</p>
                         <div class="cart-item-actions">
                             <div class="qty-control">
                                 <button onclick="updateCartItem(${item.id}, ${item.quantity - 1})">-</button>
@@ -908,7 +906,6 @@ function loadCart() {
                 cartItemsContainer.appendChild(card);
             });
 
-            cartTotalElement.textContent = cart.total.toFixed(2) + ' LYD';
             cartTotalElement.textContent = cart.total.toFixed(2) + ' LYD';
         })
         .catch(err => console.error('Error loading cart:', err));

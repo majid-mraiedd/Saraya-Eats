@@ -1499,10 +1499,7 @@ body.dark-mode .variant-selector label {
 
 
 .qty-selector input {
-    flex: 1;
-    width: 0;
-    /* Allow flex to take over */
-    min-width: 35px;
+    width: 45px;
     text-align: center;
     background: transparent;
     border: none;
@@ -3179,6 +3176,16 @@ body.dark-mode .cart-summary {
 
 body.dark-mode .qty-control {
     background: #333;
+    border-color: #444;
+}
+
+body.dark-mode .qty-control span {
+    color: #fff;
+}
+
+body.dark-mode .qty-control button {
+    background: #444;
+    color: #fff;
 }
 
 /* Scroll to Top Button */
