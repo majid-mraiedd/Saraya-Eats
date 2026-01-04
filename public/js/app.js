@@ -741,7 +741,7 @@ function renderProducts(products) {
                 <div class="product-actions">
                     <div class="qty-selector">
                         <button onclick="changeQty(${product.id}, -1)">-</button>
-                        <input type="number" id="qty-${product.id}" value="1" min="1" max="99" readonly>
+                        <input type="number" id="qty-${product.id}" value="0" min="0" max="99" readonly>
                         <button onclick="changeQty(${product.id}, 1)">+</button>
                     </div>
                     <button class="add-btn" onclick="addToCart(${product.id}, this)">Add</button>
@@ -756,7 +756,7 @@ function changeQty(productId, delta) {
     const input = document.getElementById(`qty-${productId}`);
     if (input) {
         let val = parseInt(input.value) + delta;
-        if (val < 1) val = 1;
+        if (val < 0) val = 0;
         if (val > 99) val = 99;
         input.value = val;
     }
@@ -771,7 +771,12 @@ function addToCart(productId, btnElement = null) {
     }
 
     const quantityInput = document.getElementById(`qty-${productId}`);
-    const quantity = quantityInput ? parseInt(quantityInput.value) : 1;
+    const quantity = quantityInput ? parseInt(quantityInput.value) : 0;
+
+    if (quantity <= 0) {
+        showToast('Please select an amount first using the + button.', 'info');
+        return;
+    }
 
     // Get selected variant if exists
     const variantSelect = document.getElementById(`variant-${productId}`);

@@ -1492,15 +1492,31 @@ body.dark-mode .variant-selector label {
 
 
 .qty-selector input {
-    width: 35px;
+    flex: 1;
+    width: 0;
+    /* Allow flex to take over */
+    min-width: 35px;
     text-align: center;
     background: transparent;
     border: none;
     font-weight: 800;
-    font-size: 1rem;
+    font-size: 1.1rem;
     color: #333;
     padding: 0;
     margin: 0;
+    outline: none;
+}
+
+/* Hide arrows in number input for all browsers */
+.qty-selector input::-webkit-outer-spin-button,
+.qty-selector input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.qty-selector input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
 }
 
 .product-card .add-btn {
