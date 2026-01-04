@@ -1032,7 +1032,7 @@ function loadAdminOrders() {
                 <div class="order-header" onclick="toggleOrderDetails(${order.id})">
                     <div class="order-summary">
                         <h3>Order #${order.id}</h3>
-                        <p><strong>Customer:</strong> ${order.username || 'Unknown'}</p>
+                        <p><strong>Customer:</strong> ${order.full_name || order.username} <small>(${order.username})</small></p>
                         <span class="status-badge ${order.status}">${order.status}</span>
                     </div>
                     <button class="expand-btn">▼</button>

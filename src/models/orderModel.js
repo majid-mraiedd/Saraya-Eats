@@ -24,7 +24,7 @@ const getOrdersByUserId = (userId, callback) => {
 
 const getAllOrders = (callback) => {
     const sql = `
-        SELECT o.*, u.username 
+        SELECT o.*, u.username, u.full_name 
         FROM orders o 
         JOIN users u ON o.user_id = u.id 
         ORDER BY o.created_at DESC
@@ -55,7 +55,7 @@ const getOrderItems = (orderId, callback) => {
 
 const getAllOrdersWithItems = (callback) => {
     const sql = `
-        SELECT o.*, u.username 
+        SELECT o.*, u.username, u.full_name 
         FROM orders o 
         JOIN users u ON o.user_id = u.id 
         ORDER BY o.created_at DESC

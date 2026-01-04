@@ -309,8 +309,9 @@
                 list.innerHTML = users.map(u => `
                     <div class="admin-list-item">
                         <div class="item-info">
-                            <strong>${u.username}</strong>
-                            <span class="item-meta">Role: ${u.role} • Joined: ${new Date(u.created_at).toLocaleDateString()}</span>
+                            <strong>${u.full_name || 'No Name'}</strong>
+                            <span class="item-meta">ID: ${u.username} • Role: ${u.role}</span>
+                            <span class="item-meta">Joined: ${new Date(u.created_at).toLocaleDateString()}</span>
                         </div>
                         <div class="item-actions">
                             ${(u.role !== 'admin' && u.username !== '2340110') ? `
@@ -474,7 +475,7 @@
                     return `
                     <div class="order-card">
                         <div class="order-header">
-                            <div><strong>#${o.id}</strong> by ${o.username}</div>
+                            <div><strong>#${o.id}</strong> by ${o.full_name || o.username} <small style="color:#666; margin-left:5px;">(${o.username})</small></div>
                         </div>
                         <div class="order-body"><ul>${items}</ul></div>
                         <div class="order-footer">

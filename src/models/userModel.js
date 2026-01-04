@@ -1,10 +1,10 @@
 const db = require('../config/database');
 
 const createUser = (user, callback) => {
-    const { username, password } = user;
-    const sql = `INSERT INTO users (username, password) VALUES (?, ?)`;
-    db.run(sql, [username, password], function (err) {
-        callback(err, { id: this.lastID, username, role: 'student' });
+    const { username, password, fullName } = user;
+    const sql = `INSERT INTO users (username, password, full_name) VALUES (?, ?, ?)`;
+    db.run(sql, [username, password, fullName], function (err) {
+        callback(err, { id: this.lastID, username, fullName, role: 'student' });
     });
 };
 
@@ -23,7 +23,7 @@ const findUserByEmail = (email, callback) => {
 };
 
 const findUserById = (id, callback) => {
-    const sql = `SELECT id, username, role, created_at FROM users WHERE id = ?`;
+    const sql = `SELECT id, username, full_name, role, created_at FROM users WHERE id = ?`;
     db.get(sql, [id], (err, row) => {
         callback(err, row);
     });
@@ -48,7 +48,7 @@ const updateUser = (id, userData, callback) => {
 };
 
 const getAllUsers = (callback) => {
-    const sql = `SELECT id, username, role, created_at FROM users ORDER BY created_at DESC`;
+    const sql = `SELECT id, username, full_name, role, created_at FROM users ORDER BY created_at DESC`;
     db.all(sql, [], (err, rows) => {
         callback(err, rows);
     });
