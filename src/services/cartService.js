@@ -1,6 +1,6 @@
 const cartModel = require('../models/cartModel');
 
-const addToCart = (userId, productId, quantity, callback) => {
+const addToCart = (userId, productId, quantity, selectedVariant, callback) => {
     if (!userId || !productId || !quantity) {
         return callback(new Error('Missing required fields'));
     }
@@ -11,10 +11,10 @@ const addToCart = (userId, productId, quantity, callback) => {
         if (!cart) {
             cartModel.createCart(userId, (err, newCart) => {
                 if (err) return callback(err);
-                cartModel.addItemToCart(newCart.id, productId, quantity, callback);
+                cartModel.addItemToCart(newCart.id, productId, quantity, selectedVariant, callback);
             });
         } else {
-            cartModel.addItemToCart(cart.id, productId, quantity, callback);
+            cartModel.addItemToCart(cart.id, productId, quantity, selectedVariant, callback);
         }
     });
 };

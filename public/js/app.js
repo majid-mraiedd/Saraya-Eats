@@ -454,7 +454,7 @@ function showReceipt() {
 
     items.innerHTML = currentOrder.items.map(item => `
         <div class="receipt-item">
-            <span>${item.product_name} x${item.quantity}</span>
+            <span>${item.product_name} ${item.selected_variant ? `(${item.selected_variant})` : ''} x${item.quantity}</span>
             <span>${(item.quantity * item.price_at_time).toFixed(2)} LYD</span>
         </div>
     `).join('');
@@ -711,10 +711,31 @@ function renderProducts(products) {
 
         const imagePath = product.image_url ? `/${product.image_url}` : 'images/logo.png';
 
+        // Handle Variants
+        let variantHtml = '';
+        if (product.variants) {
+            try {
+                const variants = JSON.parse(product.variants);
+                if (Array.isArray(variants) && variants.length > 0) {
+                    variantHtml = `
+                        <div class="variant-selector">
+                            <label for="variant-${product.id}">Select Variant:</label>
+                            <select id="variant-${product.id}">
+                                ${variants.map(v => `<option value="${v}">${v}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error("Error parsing variants for product", product.id, e);
+            }
+        }
+
         productCard.innerHTML = `
             <img src="${imagePath}" alt="${product.name}">
             <h4>${product.name}</h4>
             <p>${product.description || ''}</p>
+            ${variantHtml}
             <div class="product-footer">
                 <span class="product-price">${product.price.toFixed(2)} LYD</span>
                 <div class="product-actions">
@@ -746,12 +767,15 @@ function addToCart(productId, btnElement = null) {
     const token = localStorage.getItem('token');
     if (!token) {
         showToast('Please login to add items to cart.', 'info');
-        // window.location.href = 'login.html'; // Optional: Redirect or just show message
         return;
     }
 
     const quantityInput = document.getElementById(`qty-${productId}`);
     const quantity = quantityInput ? parseInt(quantityInput.value) : 1;
+
+    // Get selected variant if exists
+    const variantSelect = document.getElementById(`variant-${productId}`);
+    const selectedVariant = variantSelect ? variantSelect.value : null;
 
     fetch('/api/cart/add', {
         method: 'POST',
@@ -759,7 +783,7 @@ function addToCart(productId, btnElement = null) {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ productId, quantity })
+        body: JSON.stringify({ productId, quantity, selectedVariant })
     })
         .then(res => res.json())
         .then(data => {
@@ -859,7 +883,10 @@ function loadCart() {
                     </div>
                     <div class="cart-item-details">
                         <div class="cart-item-header">
-                            <h3>${item.name}</h3>
+                            <div>
+                                <h3>${item.name}</h3>
+                                ${item.selected_variant ? `<span class="item-variant-tag">${item.selected_variant}</span>` : ''}
+                            </div>
                             <button onclick="removeFromCart(${item.id})" class="item-remove-btn">&times;</button>
                         </div>
                         <p class="cart-item-price">${item.price.toFixed(2)} LYD</p>
@@ -990,7 +1017,10 @@ function loadAdminOrders() {
                 // We add (order.items || []) to prevent the "map of undefined" error
                 const itemsHtml = (order.items || []).map(item => `
                 <tr>
-                    <td data-label="Item">${item.product_name}</td>
+                    <td data-label="Item">
+                        ${item.product_name}
+                        ${item.selected_variant ? `<br><small style="color:#b71c1c; font-weight:bold;">${item.selected_variant}</small>` : ''}
+                    </td>
                     <td data-label="Qty">${item.quantity}</td>
                     <td data-label="Price">${(item.price_at_time || 0).toFixed(2)} LYD</td>
                     <td data-label="Total">${((item.quantity || 0) * (item.price_at_time || 0)).toFixed(2)} LYD</td>

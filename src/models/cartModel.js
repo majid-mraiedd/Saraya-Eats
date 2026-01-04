@@ -14,23 +14,23 @@ const createCart = (userId, callback) => {
     });
 };
 
-const addItemToCart = (cartId, productId, quantity, callback) => {
-    // Check if item already exists in cart
-    const checkSql = `SELECT * FROM cart_items WHERE cart_id = ? AND product_id = ?`;
-    db.get(checkSql, [cartId, productId], (err, row) => {
+const addItemToCart = (cartId, productId, quantity, selectedVariant, callback) => {
+    // Check if item already exists in cart with the SAME variant
+    const checkSql = `SELECT * FROM cart_items WHERE cart_id = ? AND product_id = ? AND (selected_variant = ? OR (selected_variant IS NULL AND ? IS NULL))`;
+    db.get(checkSql, [cartId, productId, selectedVariant, selectedVariant], (err, row) => {
         if (err) return callback(err);
 
         if (row) {
             // Update quantity
             const updateSql = `UPDATE cart_items SET quantity = quantity + ? WHERE id = ?`;
             db.run(updateSql, [quantity, row.id], function (err) {
-                callback(err, { id: row.id, cart_id: cartId, product_id: productId, quantity: row.quantity + quantity });
+                callback(err, { id: row.id, cart_id: cartId, product_id: productId, quantity: row.quantity + quantity, selected_variant: selectedVariant });
             });
         } else {
             // Insert new item
-            const insertSql = `INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)`;
-            db.run(insertSql, [cartId, productId, quantity], function (err) {
-                callback(err, { id: this.lastID, cart_id: cartId, product_id: productId, quantity });
+            const insertSql = `INSERT INTO cart_items (cart_id, product_id, quantity, selected_variant) VALUES (?, ?, ?, ?)`;
+            db.run(insertSql, [cartId, productId, quantity, selectedVariant], function (err) {
+                callback(err, { id: this.lastID, cart_id: cartId, product_id: productId, quantity, selected_variant: selectedVariant });
             });
         }
     });
@@ -38,7 +38,7 @@ const addItemToCart = (cartId, productId, quantity, callback) => {
 
 const getCartItems = (cartId, callback) => {
     const sql = `
-        SELECT ci.id, ci.product_id, ci.quantity, p.name, p.price, p.image_url, (ci.quantity * p.price) as total
+        SELECT ci.id, ci.product_id, ci.quantity, ci.selected_variant, p.name, p.price, p.image_url, (ci.quantity * p.price) as total
         FROM cart_items ci
         JOIN products p ON ci.product_id = p.id
         WHERE ci.cart_id = ?

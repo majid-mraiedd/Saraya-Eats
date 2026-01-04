@@ -8,9 +8,9 @@ const createOrder = (userId, totalAmount, callback) => {
     });
 };
 
-const addOrderItem = (orderId, productId, quantity, price, callback) => {
-    const sql = `INSERT INTO order_items (order_id, product_id, quantity, price_at_time) VALUES (?, ?, ?, ?)`;
-    db.run(sql, [orderId, productId, quantity, price], function (err) {
+const addOrderItem = (orderId, productId, quantity, price, selectedVariant, callback) => {
+    const sql = `INSERT INTO order_items (order_id, product_id, quantity, price_at_time, selected_variant) VALUES (?, ?, ?, ?, ?)`;
+    db.run(sql, [orderId, productId, quantity, price, selectedVariant], function (err) {
         callback(err);
     });
 };

@@ -22,7 +22,7 @@ const checkout = (userId, callback) => {
                 // 5. Add Items to Order
                 let itemsProcessed = 0;
                 items.forEach(item => {
-                    orderModel.addOrderItem(order.id, item.product_id, item.quantity, item.price, (err) => {
+                    orderModel.addOrderItem(order.id, item.product_id, item.quantity, item.price, item.selected_variant, (err) => {
                         if (err) console.error('Error adding order item:', err);
                         itemsProcessed++;
                         if (itemsProcessed === items.length) {

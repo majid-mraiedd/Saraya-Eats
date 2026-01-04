@@ -12,13 +12,13 @@ const getCart = (req, res) => {
 
 const addItem = (req, res) => {
     const userId = req.user.id;
-    const { productId, quantity } = req.body;
+    const { productId, quantity, selectedVariant } = req.body;
 
     if (!productId || !quantity) {
         return res.status(400).json({ error: 'Product ID and quantity are required' });
     }
 
-    cartService.addToCart(userId, productId, quantity, (err, item) => {
+    cartService.addToCart(userId, productId, quantity, selectedVariant, (err, item) => {
         if (err) return res.status(500).json({ error: err.message });
         res.status(200).json({ message: 'Item added to cart', item });
     });
