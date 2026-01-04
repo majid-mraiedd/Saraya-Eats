@@ -61,6 +61,13 @@ const deleteUser = (id, callback) => {
     });
 };
 
+const updateUserRole = (id, role, callback) => {
+    const sql = `UPDATE users SET role = ? WHERE id = ?`;
+    db.run(sql, [role, id], function (err) {
+        callback(err, this.changes);
+    });
+};
+
 module.exports = {
     createUser,
     findUserByUsername,
@@ -68,5 +75,6 @@ module.exports = {
     findUserById,
     updateUser,
     getAllUsers,
-    deleteUser
+    deleteUser,
+    updateUserRole
 };

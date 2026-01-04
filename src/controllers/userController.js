@@ -83,11 +83,39 @@ const deleteUser = (req, res) => {
     });
 };
 
+const updateRole = (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Unauthorized. Admin access required.' });
+    }
+    const { id } = req.params;
+    const { role } = req.body;
+
+    if (!role || !['student', 'admin'].includes(role)) {
+        return res.status(400).json({ error: 'Invalid role' });
+    }
+
+    // Protection for root admin
+    userService.getUserById(id, (err, user) => {
+        if (err) return res.status(500).json({ error: err.message });
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        if (user.username === '2340110' && role !== 'admin') {
+            return res.status(403).json({ error: 'Root administrator cannot be demoted.' });
+        }
+
+        userService.updateUserRole(id, role, (err, changes) => {
+            if (err) return res.status(500).json({ error: err.message });
+            res.json({ message: `User role updated to ${role}` });
+        });
+    });
+};
+
 module.exports = {
     register,
     login,
     getProfile,
     updateProfile,
     getAllUsers,
-    deleteUser
+    deleteUser,
+    updateRole
 };

@@ -314,7 +314,11 @@
                             <span class="item-meta">Joined: ${new Date(u.created_at).toLocaleDateString()}</span>
                         </div>
                         <div class="item-actions">
-                            ${(u.role !== 'admin' && u.username !== '2340110') ? `
+                            ${u.username !== '2340110' ? `
+                                ${u.role === 'student' ?
+                            `<button onclick="updateUserRole(${u.id}, 'admin')" class="action-btn-small btn-status-on">Make Admin</button>` :
+                            `<button onclick="updateUserRole(${u.id}, 'student')" class="action-btn-small btn-status-off">Remove Admin</button>`
+                        }
                                 <button onclick="deleteUser(${u.id})" class="action-btn-standard delete">Delete</button>
                             ` : '<span class="item-meta">(Protected Account)</span>'}
                         </div>
@@ -323,6 +327,29 @@
             } catch (err) {
                 list.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
             }
+        }
+
+        async function updateUserRole(id, role) {
+            const title = role === 'admin' ? 'Promote to Admin' : 'Demote to Student';
+            const msg = `Are you sure you want to change this user's role to ${role}?`;
+
+            showConfirm(title, msg, async () => {
+                const res = await fetch(`/api/users/admin/${id}/role`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ role })
+                });
+                if (res.ok) {
+                    loadAdminUsers();
+                    showToast(`User role updated to ${role}`, 'success');
+                } else {
+                    const data = await res.json();
+                    showToast(data.error || "Failed to update role", 'error');
+                }
+            });
         }
 
         async function deleteUser(id) {
