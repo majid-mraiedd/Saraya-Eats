@@ -316,7 +316,7 @@
                             <span class="item-meta">Joined: ${new Date(u.created_at).toLocaleDateString()}</span>
                         </div>
                         <div class="item-actions">
-                            ${u.username !== '2340110' ? `
+                            ${!u.is_root ? `
                                 ${u.role === 'student' ?
                             `<button onclick="updateUserRole(${u.id}, 'admin')" class="action-btn-small btn-status-on">Make Admin</button>` :
                             `<button onclick="updateUserRole(${u.id}, 'student')" class="action-btn-small btn-status-off">Remove Admin</button>`

@@ -1,7 +1,11 @@
 node_modules/
 .env
-# *.db
+
+# Local database: it holds real accounts and orders
+*.db
 *.db-journal
+
+# Photos uploaded while the app runs
+public/uploads/product-*
+
 .DS_Store
-# public/uploads/*
-!public/uploads/.gitkeep

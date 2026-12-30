@@ -1,14 +1,14 @@
 {
-  "name": "sarayacafeteria",
+  "name": "saraya-eats",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Ordering app for the Saraya Hamra University cafeteria",
+  "main": "src/app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "setup": "node src/initDb.js",
     "start": "node src/app.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Abdulmajid Mraied",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",

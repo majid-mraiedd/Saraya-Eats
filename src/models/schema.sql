@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
+    full_name TEXT,
     role TEXT DEFAULT 'student', -- 'student', 'admin', 'staff'
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -15,6 +16,7 @@ CREATE TABLE IF NOT EXISTS products (
     price REAL NOT NULL,
     category TEXT,
     image_url TEXT,
+    variants TEXT, -- JSON list of options, for example coffee types
     is_available BOOLEAN DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -33,6 +35,7 @@ CREATE TABLE IF NOT EXISTS cart_items (
     cart_id INTEGER NOT NULL,
     product_id INTEGER NOT NULL,
     quantity INTEGER DEFAULT 1,
+    selected_variant TEXT,
     FOREIGN KEY (cart_id) REFERENCES carts(id),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );
@@ -54,6 +57,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     product_id INTEGER NOT NULL,
     quantity INTEGER NOT NULL,
     price_at_time REAL NOT NULL,
+    selected_variant TEXT,
     FOREIGN KEY (order_id) REFERENCES orders(id),
     FOREIGN KEY (product_id) REFERENCES products(id)
 );

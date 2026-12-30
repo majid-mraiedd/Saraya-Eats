@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const userService = require('../services/userService');
 
-const SECRET_KEY = process.env.JWT_SECRET || 'your_fallback_secret_key';
+const { JWT_SECRET, ADMIN_USERNAME } = require('../config/env');
 
 const register = (req, res) => {
     const userData = req.body;
@@ -25,7 +25,7 @@ const login = (req, res) => {
 
         const token = jwt.sign(
             { id: user.id, username: user.username, role: user.role },
-            SECRET_KEY,
+            JWT_SECRET,
             { expiresIn: '1h' }
         );
 
@@ -56,7 +56,7 @@ const getAllUsers = (req, res) => {
     }
     userService.getAllUsers((err, users) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json(users);
+        res.json(users.map((u) => ({ ...u, is_root: u.username === ADMIN_USERNAME })));
     });
 };
 
@@ -72,7 +72,7 @@ const deleteUser = (req, res) => {
         if (!user) return res.status(404).json({ error: 'User not found' });
 
         // Hard protection for the main admin account
-        if (user.username === '2340110') {
+        if (user.username === ADMIN_USERNAME) {
             return res.status(403).json({ error: 'Root administrator account cannot be deleted.' });
         }
 
@@ -99,7 +99,7 @@ const updateRole = (req, res) => {
         if (err) return res.status(500).json({ error: err.message });
         if (!user) return res.status(404).json({ error: 'User not found' });
 
-        if (user.username === '2340110' && role !== 'admin') {
+        if (user.username === ADMIN_USERNAME && role !== 'admin') {
             return res.status(403).json({ error: 'Root administrator cannot be demoted.' });
         }
 
